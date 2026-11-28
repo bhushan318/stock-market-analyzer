@@ -1,6 +1,6 @@
 # PROGRESS.md — decisions, results, next steps
 
-Last updated: 2026-11-28 (Results 18: Rs 25k vs 1 lakh vs Rs 50k/month SIP).
+Last updated: 2026-11-29 (Results 19: independent audit of the monthly momentum + evidence strategy -> AUDIT/).
 
 ## Where we are
 
@@ -522,6 +522,21 @@ SIP returns are XIRR on the rupees paid in (first trading day of each month).
 - SIP: in 2017-19 every strategy lost money on the rupees paid in while the index SIP made +6%;
   2020-26 SIP Rs 41.5 L -> index Rs 64 L, multi-book Rs 97 L, Minervini Rs 120 L, momentum Rs 181 L
   (before 20% STCG; survivorship-free universe but strategy rules chosen with hindsight of popularity).
+
+### 19. Independent audit: monthly momentum + evidence score + vetoes (2026-11-28/29, `python -m trader audit run`)
+Owner's audit brief (pasted 2026-11-28). New engine `trader/audit/` (signals, FIFO/FY tax with set-off and
+carry-forward, circuits, dividends, liquid-fund cash), new data in `data/audit.db` (delivery % 2005-19, F&O OI
+2005-26 in fno.db, ban lists, 210k bulk/block deals, 1.6 M announcements, corporate actions, Nifty 500 and
+Momentum 50 TRI). Full write-up: **AUDIT/RESULTS_FOR_REVIEW.md**. Verdict: **does not pass** (criteria 1,4,5,6,7 fail).
+- OOS 2019-01 -> 2026-11 after tax: A momentum 24.7% (DD -44%), B full funnel 18.5% (DD -49%), C never-sell-at-loss
+  31.0% (fragile), Momentum 50 TRI fund 17.4%, Nifty 500 TRI 13.8%. In-sample: A 14.1%, B 19.0%, C 3.4%.
+- Stage 2 helped in-sample, hurt OOS (B - A = -6.2%/yr) -> drop it. Only sector strength (e) has IC in both periods;
+  promoter/bulk-deal buys (d) predict WORSE returns.
+- Without the 5 best trades (incl. open CUPID, ~76% of A at the end) OOS CAGR is ~ -6% for A and B; 2026 = ~50% of profit.
+- Integrity 6/7 pass (no look-ahead, survivorship ok, splits verified, Momentum 30 overlap 21-25/30); paper parity
+  fails (strategy never paper-traded). 6 bugs recorded in AUDIT/02_bugs_found.md (incl. a fake +62%/yr from an NSE
+  dividend data error, and the NSE deals API's silent 70-row cap).
+- Known issue: `pit.liquid_universe` filters price on split-adjusted closes (AUDIT/02 bug 3) - affects Results 7-18 slightly.
 
 ## Phase 1: data collectors (done, tested on live NSE data 2026-11-25)
 

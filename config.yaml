@@ -120,3 +120,31 @@ paper:                         # Gate 1 paper trading (trader/paper.py) - no rea
   books:                       # name: universe
     main: top500
     large: top200
+
+audit:                       # independent audit of the monthly momentum + evidence strategy (AUDIT/)
+  capital: 100000
+  slots: 5
+  max_per_sector: 2
+  universe: {top: 500, rank_window: 126, min_value_cr: 5.0, value_window: 60, min_price: 50.0}
+  momentum: {long: 252, mid: 126, skip: 21, vol_window: 252, trend_ma: 200, near_high: 0.25, high_window: 252}
+  shortlist: 25
+  hold_rank: 40
+  stop_pct: 0.15
+  rebalance: monthly          # monthly (last trading day) | weekly (last trading day of the week)
+  switch: {ma: 200, buffer: 0.02}
+  cash_rate: 0.065            # liquid fund, per year, on idle cash
+  slippage: 0.0015            # per side
+  brokerage: 0.0              # Zerodha delivery
+  dp_charge: 15.93            # per scrip per sell day, incl. GST
+  delay_days: 0               # extra sessions between decision and fill (robustness: 1)
+  decision_hour: 20           # decisions at 20:00 IST on the decision date (after bhavcopy, F&O, MTO files)
+  circuit_min_move: 0.019     # inferred circuit: day's high == low and |move| >= this (smallest band 2%)
+  evidence: {deliv_short: 20, deliv_long: 120, oi_window: 20, deal_days: 60, sector_days: 63, sector_ma: 50,
+             use: [b, c, d, e]}   # a (results) excluded: no historical data (AUDIT/00_inventory.md)
+  veto: {days: 90, exit_on_ban: true}
+  tax: {stcg: 0.20, ltcg: 0.125, ltcg_exempt: 125000, carry_years: 8, dividend: 0.30, cess: 0.0}
+  momentum_fund_expense: 0.005
+  random_runs: 1000
+  seed: 42
+  in_sample: ["2006-04-01", "2018-12-31"]
+  out_sample: ["2019-01-01", null]

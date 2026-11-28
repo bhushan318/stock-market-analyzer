@@ -152,7 +152,7 @@ def load_panel(db=None, start="2020-01-01"):
     for s, d in gone.items():
         after = O.index > d
         O.loc[after, s] = C.at[d, s]
-    return {**wide, "events": ev, "delisted": gone, "cal": cal}
+    return {**wide, "events": ev, "delisted": gone, "cal": cal, "M": M}
 
 
 def liquid_universe(C, TO, top=500, min_price=10.0, window=126):

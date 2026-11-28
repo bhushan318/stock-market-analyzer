@@ -54,6 +54,17 @@ def _f(x):
         return 0.0
 
 
+def _date(x):
+    """'14-May-2012' or '14-May-12' (some 2012 files use 2-digit years)."""
+    x = x.strip()
+    for fmt in ("%d-%b-%Y", "%d-%b-%y"):
+        try:
+            return datetime.strptime(x, fmt).date().isoformat()
+        except ValueError:
+            continue
+    raise ValueError(f"bad F&O date {x!r}")
+
+
 def parse_contracts(text):
     """Either format -> list of (date, kind, symbol, F/CE/PE, expiry, close, oi, oi_chg, contracts)."""
     rows = list(csv.DictReader(io.StringIO(text)))
@@ -66,8 +77,7 @@ def parse_contracts(text):
             leg = "F" if k[1] == "F" else (r.get("OPTION_TYP") or "").strip()
             if leg not in ("F", "CE", "PE"):
                 continue
-            d = datetime.strptime(r["TIMESTAMP"].strip(), "%d-%b-%Y").date().isoformat()
-            exp = datetime.strptime(r["EXPIRY_DT"].strip(), "%d-%b-%Y").date().isoformat()
+            d, exp = _date(r["TIMESTAMP"]), _date(r["EXPIRY_DT"])
             out.append((d, k[0], r["SYMBOL"].strip(), leg, exp, _f(r["CLOSE"]), _f(r["OPEN_INT"]),
                         _f(r["CHG_IN_OI"]), _f(r["CONTRACTS"])))
     elif rows and "FinInstrmTp" in rows[0]:
@@ -125,7 +135,7 @@ def fetch(start, end):
             "ce_contracts", "pe_oi", "pe_oi_chg", "pe_contracts"]
     for k, d in enumerate(days):
         urls = [udiff_url(d), old_url(d)] if d >= UDIFF_FROM else [old_url(d), udiff_url(d)]
-        text, status = None, "not_published"
+        text, st = None, "not_published"
         for u in urls:
             try:
                 text = unzip_text(client.get(u).content)
@@ -133,10 +143,10 @@ def fetch(start, end):
             except nse.NotPublished:
                 continue
             except Exception as e:  # noqa: BLE001 - logged, retried next run
-                status = f"error {type(e).__name__}"
+                st = f"error {type(e).__name__}"
                 break
         if text is None:
-            con.execute("INSERT OR REPLACE INTO fno_log VALUES (?,?,?,?)", (d.isoformat(), status.split()[0], 0, status))
+            con.execute("INSERT OR REPLACE INTO fno_log VALUES (?,?,?,?)", (d.isoformat(), st.split()[0], 0, st))
             con.commit()
             continue
         rows = [r for r in aggregate(parse_contracts(text)) if r["date"] == d.isoformat()]

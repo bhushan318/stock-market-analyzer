@@ -1,0 +1,6 @@
+nifty200 200
+mom30 30
+  index NIFTY 500 tri done
+  index NIFTY500 MOMENTUM 50 tri done
+  index NIFTY 500 price done
+  index NIFTY200 MOMENTUM 30 tri done

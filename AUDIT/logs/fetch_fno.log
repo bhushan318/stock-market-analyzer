@@ -1,0 +1,89 @@
+5577 weekdays to fetch (2005-06-01 -> 2026-11-28), ~2.5 h
+  2005-06-01: 120 underlyings (1/5577)
+  2005-10-19: 120 underlyings (101/5577)
+  2006-03-08: 119 underlyings (201/5577)
+  2006-07-26: 121 underlyings (301/5577)
+  2006-12-13: 126 underlyings (401/5577)
+  2007-09-19: 212 underlyings (601/5577)
+  2008-08-07: 235 underlyings (801/5577)
+  2009-05-14: 241 underlyings (1001/5577)
+  2009-10-01: 184 underlyings (1101/5577)
+  2010-02-18: 184 underlyings (1201/5577)
+  2010-07-08: 205 underlyings (1301/5577)
+  2010-11-25: 228 underlyings (1401/5577)
+  2012-01-19: 233 underlyings (1701/5577)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "c:\Users\nagar\Downloads\GitHub\stock-market-analyzer\trader\__main__.py", line 368, in <module>
+    main()
+  File "c:\Users\nagar\Downloads\GitHub\stock-market-analyzer\trader\__main__.py", line 363, in main
+    {"evaluate": cmd_evaluate, "backtest": cmd_backtest, "picks": cmd_picks,
+  File "c:\Users\nagar\Downloads\GitHub\stock-market-analyzer\trader\__main__.py", line 243, in cmd_fno
+    fno_main(cfg, args)
+  File "c:\Users\nagar\Downloads\GitHub\stock-market-analyzer\trader\fno.py", line 165, in main
+    fetch(date.fromisoformat(args.start), date.fromisoformat(args.end) if args.end else date.today())
+  File "c:\Users\nagar\Downloads\GitHub\stock-market-analyzer\trader\fno.py", line 142, in fetch
+    rows = [r for r in aggregate(parse_contracts(text)) if r["date"] == d.isoformat()]
+                                 ^^^^^^^^^^^^^^^^^^^^^
+  File "c:\Users\nagar\Downloads\GitHub\stock-market-analyzer\trader\fno.py", line 69, in parse_contracts
+    d = datetime.strptime(r["TIMESTAMP"].strip(), "%d-%b-%Y").date().isoformat()
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\nagar\AppData\Local\Programs\Python\Python311\Lib\_strptime.py", line 568, in _strptime_datetime
+    tt, fraction, gmtoff_fraction = _strptime(data_string, format)
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\nagar\AppData\Local\Programs\Python\Python311\Lib\_strptime.py", line 349, in _strptime
+    raise ValueError("time data %r does not match format %r" %
+ValueError: time data '14-May-12' does not match format '%d-%b-%Y'
+3795 weekdays to fetch (2005-06-01 -> 2026-11-28), ~1.7 h
+  2012-05-14: 221 underlyings (1/3795)
+  2012-10-01: 166 underlyings (101/3795)
+  2013-02-18: 157 underlyings (201/3795)
+  2013-07-08: 151 underlyings (301/3795)
+  2013-11-25: 144 underlyings (401/3795)
+  2014-09-01: 144 underlyings (601/3795)
+  2015-01-19: 154 underlyings (701/3795)
+  2015-06-08: 167 underlyings (801/3795)
+  2015-10-26: 172 underlyings (901/3795)
+  2016-03-14: 182 underlyings (1001/3795)
+  2016-08-01: 181 underlyings (1101/3795)
+  2016-12-19: 184 underlyings (1201/3795)
+  2017-05-08: 214 underlyings (1301/3795)
+  2017-09-25: 222 underlyings (1401/3795)
+  2018-02-12: 217 underlyings (1501/3795)
+  2018-07-02: 214 underlyings (1601/3795)
+  2018-11-19: 208 underlyings (1701/3795)
+  2019-04-08: 199 underlyings (1801/3795)
+  2019-08-26: 164 underlyings (1901/3795)
+  2020-01-13: 147 underlyings (2001/3795)
+  2020-06-01: 145 underlyings (2101/3795)
+  2020-10-19: 138 underlyings (2201/3795)
+  2021-03-08: 159 underlyings (2301/3795)
+  2021-07-26: 163 underlyings (2401/3795)
+  2021-12-13: 191 underlyings (2501/3795)
+  2022-05-02: 202 underlyings (2601/3795)
+  2022-09-19: 198 underlyings (2701/3795)
+  2023-02-06: 195 underlyings (2801/3795)
+  2023-06-26: 191 underlyings (2901/3795)
+  2023-11-13: 188 underlyings (3001/3795)
+  2024-04-01: 186 underlyings (3101/3795)
+  2024-08-19: 186 underlyings (3201/3795)
+  2025-01-06: 228 underlyings (3301/3795)
+  2025-05-26: 221 underlyings (3401/3795)
+  2025-10-13: 214 underlyings (3501/3795)
+  2026-03-02: 211 underlyings (3601/3795)
+  2026-07-20: 215 underlyings (3701/3795)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "c:\Users\nagar\Downloads\GitHub\stock-market-analyzer\trader\__main__.py", line 368, in <module>
+    main()
+  File "c:\Users\nagar\Downloads\GitHub\stock-market-analyzer\trader\__main__.py", line 363, in main
+    {"evaluate": cmd_evaluate, "backtest": cmd_backtest, "picks": cmd_picks,
+  File "c:\Users\nagar\Downloads\GitHub\stock-market-analyzer\trader\__main__.py", line 243, in cmd_fno
+    fno_main(cfg, args)
+  File "c:\Users\nagar\Downloads\GitHub\stock-market-analyzer\trader\fno.py", line 175, in main
+    fetch(date.fromisoformat(args.start), date.fromisoformat(args.end) if args.end else date.today())
+  File "c:\Users\nagar\Downloads\GitHub\stock-market-analyzer\trader\fno.py", line 160, in fetch
+    status()
+TypeError: 'str' object is not callable

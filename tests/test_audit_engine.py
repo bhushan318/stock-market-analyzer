@@ -1,0 +1,132 @@
+"""Audit integrity test 5 (synthetic data, known trades/costs/taxes) + tax set-off rules + determinism."""
+
+import math
+
+import numpy as np
+import pandas as pd
+
+from trader.audit.engine import TaxBook, costs_dict, run
+from trader.costs import buy_charges, sell_charges
+
+A = {"capital": 100000, "slots": 5, "slippage": 0.0015, "brokerage": 0.0, "dp_charge": 15.93, "delay_days": 0,
+     "cash_rate": 0.0, "tax": {"stcg": 0.20, "ltcg": 0.125, "ltcg_exempt": 125000, "carry_years": 8, "dividend": 0.30,
+                               "cess": 0.0}}
+
+
+def _data(T=400, N=3, start="2020-01-01"):
+    cal = pd.bdate_range(start, periods=T)
+    C = np.full((T, N), 100.0)
+    C[:, 0] = np.linspace(100, 200, T)  # stock 0 rises steadily
+    O = C.copy()
+    z = np.zeros((T, N), bool)
+    return {"cal": cal, "O": O, "C": C, "M": np.ones((T, N)), "DIV": np.zeros((T, N)), "LOCK_UP": z.copy(),
+            "LOCK_DN": z.copy(), "EXIT_VETO": z.copy()}
+
+
+def test_known_trade_costs_and_tax():
+    D = _data()
+    buy_d, sell_d = 10, 100
+
+    def plan(i, held):
+        if i == buy_d:
+            return set(), [0]
+        if i == sell_d:
+            return {0}, []
+        return set(), []
+    r = run(D, 0, 400, plan, [buy_d, sell_d], A, tax_on=True)
+    c = costs_dict(A)
+    # expected buy at the next open + slippage, whole shares, budget = equity / 5
+    px = D["O"][11, 0] * 1.0015
+    sh = math.floor(20000 / (px * 1.0013))
+    bch = buy_charges(sh * px, c)
+    spx = D["O"][101, 0] * (1 - 0.0015)
+    sch = sell_charges(sh * spx, c)
+    t = r["trades"][0]
+    assert (t["entry_i"], t["exit_i"], t["shares_raw"]) == (11, 101, sh)
+    assert abs(t["charges"] - (bch + sch)) < 1e-6
+    assert abs(t["pnl"] - (sh * spx - sch - sh * px - bch)) < 1e-6
+    # tax: short-term, STT not deductible; FY 2020-21 (sale in May 2020) -> paid on the first session of April 2021
+    gain = (sh * spx - (sch - sh * spx * 0.001)) - (sh * px + bch - sh * px * 0.001)
+    assert abs(r["tax_paid"] - 0.20 * gain) < 1e-6 or r["tax_paid"] == 0  # depends on FY boundary within T
+    cal = D["cal"]
+    paid_in_range = any(cal[i].month == 4 and cal[i].year == 2021 for i in range(400))
+    if paid_in_range:
+        assert abs(r["tax_paid"] - 0.20 * gain) < 1e-6
+    assert abs(r["equity"][-1] - (100000 + t["pnl"] - r["tax_paid"])) < 1e-6
+
+
+def test_upper_circuit_delays_buy_and_logs():
+    D = _data()
+    D["LOCK_UP"][11, 0] = True
+
+    def plan(i, held):
+        return (set(), [0]) if i == 10 else (set(), [])
+    r = run(D, 0, 50, plan, [10], A, tax_on=False)
+    assert any(x[2] == "buy_retry" and x[3] == "upper circuit" for x in r["log"])
+    assert r["open"][0]["bi"] == 12
+
+
+def test_stop_and_never_sell_below_cost():
+    D = _data()
+    D["C"][:, 1] = np.r_[np.full(30, 100.0), np.full(370, 80.0)]
+    D["O"][:, 1] = D["C"][:, 1]
+
+    def plan(i, held):
+        if i == 10:
+            return set(), [1]
+        return set(held), []  # every later decision wants to sell
+    r = run(D, 0, 200, plan, [10, 60, 120], A, tax_on=False, stop_pct=0.15)
+    assert r["trades"][0]["reason"] == "stop" and r["trades"][0]["exit_i"] == 31
+    rc = run(D, 0, 200, plan, [10, 60, 120], A, tax_on=False, stop_pct=0.15, no_loss_exit=True)
+    assert rc["trades"] == [] and 1 in rc["open"]  # never sold below cost; still held, marked at 80
+
+
+def test_dividend_credited_and_taxed():
+    D = _data()
+    D["DIV"][50, 2] = 5.0
+
+    def plan(i, held):
+        return (set(), [2]) if i == 10 else (set(), [])
+    r = run(D, 0, 400, plan, [10], A, tax_on=False)
+    sh = r["open"][2]["sh"]
+    assert abs(r["dividends"] - 5.0 * sh) < 1e-9
+
+
+def test_setoff_rules():
+    tb = TaxBook(0.20, 0.125, 0.0, 8, 0.0)
+    tb.st, tb.lt = -100.0, 300.0           # ST loss against LT gain
+    assert abs(tb.settle(2020) - 0.125 * 200) < 1e-9
+    tb.st, tb.lt = 300.0, -100.0           # LT loss NOT against ST gain -> carried
+    assert abs(tb.settle(2021) - 0.20 * 300) < 1e-9
+    tb.st, tb.lt = 0.0, 150.0              # carried LT loss used next year
+    assert abs(tb.settle(2022) - 0.125 * 50) < 1e-9
+    tb.st, tb.lt = -500.0, 0.0             # ST loss carried, used against ST later
+    tb.settle(2023)
+    tb.st = 200.0
+    assert abs(tb.settle(2024)) < 1e-9
+    tb.st = 400.0                          # 300 left of the 500 -> 100 taxable
+    assert abs(tb.settle(2025) - 0.20 * 100) < 1e-9
+
+
+def test_carry_expires_after_8_years():
+    tb = TaxBook(0.20, 0.125, 0.0, 8, 0.0)
+    tb.st = -100.0
+    tb.settle(2010)
+    tb.st = 100.0
+    assert abs(tb.settle(2019) - 20.0) < 1e-9   # 9 years later: expired
+
+
+def test_ltcg_exemption():
+    tb = TaxBook(0.20, 0.125, 125000.0, 8, 0.0)
+    tb.lt = 200000.0
+    assert abs(tb.settle(2024) - 0.125 * 75000) < 1e-6
+
+
+def test_deterministic():
+    D = _data()
+
+    def plan(i, held):
+        return (set(), [0, 1, 2]) if i == 10 else (set(held), [])
+    r1 = run(D, 0, 300, plan, [10, 200], A)
+    r2 = run(D, 0, 300, plan, [10, 200], A)
+    assert np.array_equal(r1["equity"], r2["equity"]) and r1["trades"] == r2["trades"]

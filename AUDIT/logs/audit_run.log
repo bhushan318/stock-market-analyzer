@@ -1,0 +1,88 @@
+Loading panel 2005-2026 ...
+  side tables ...
+Integrity tests ...
+  integrity 5 (pytest) ...
+  integrity 2 ...
+  integrity 3 ...
+  integrity 4 ...
+  integrity 6 ...
+  integrity 1 (10 truncated rebuilds, slow) ...
+  1:PASS, 2:PASS, 3:PASS, 4:PASS, 5:PASS, 6:PASS, 7:FAIL
+Portfolios A, B, C ...
+  A full: +19.9% pre-tax, +17.8% after, DD -43%, 272 trades
+  A in-sample: +15.7% pre-tax, +14.1% after, DD -43%, 154 trades
+  A out-of-sample: +27.5% pre-tax, +24.7% after, DD -44%, 116 trades
+  B full: +21.2% pre-tax, +18.1% after, DD -48%, 245 trades
+  B in-sample: +22.1% pre-tax, +19.0% after, DD -39%, 129 trades
+  B out-of-sample: +20.2% pre-tax, +18.5% after, DD -49%, 114 trades
+  C full: +10.7% pre-tax, +8.0% after, DD -61%, 38 trades
+  C in-sample: +5.6% pre-tax, +3.4% after, DD -61%, 21 trades
+  C out-of-sample: +28.0% pre-tax, +31.0% after, DD -35%, 42 trades
+Signal table + IC ...
+Random portfolios x1000 (in- and out-of-sample) ...
+    random: 0.14s per run
+    random: 0.09s per run
+Robustness ...
+  base=- A in-sample: +14.1% after tax
+  base=- A out-of-sample: +24.7% after tax
+  shortlist=15 A in-sample: +14.1% after tax
+  shortlist=15 A out-of-sample: +24.7% after tax
+  shortlist=35 A in-sample: +14.1% after tax
+  shortlist=35 A out-of-sample: +24.7% after tax
+  hold_rank=30 A in-sample: +16.4% after tax
+  hold_rank=30 A out-of-sample: +19.0% after tax
+  hold_rank=50 A in-sample: +11.4% after tax
+  hold_rank=50 A out-of-sample: +22.8% after tax
+  stop_pct=0.1 A in-sample: +16.3% after tax
+  stop_pct=0.1 A out-of-sample: +21.4% after tax
+  stop_pct=0.2 A in-sample: +13.8% after tax
+  stop_pct=0.2 A out-of-sample: +27.0% after tax
+  rebalance=weekly A in-sample: +18.9% after tax
+  rebalance=weekly A out-of-sample: +8.4% after tax
+  switch_buffer=0.0 A in-sample: +16.5% after tax
+  switch_buffer=0.0 A out-of-sample: +27.7% after tax
+  switch_buffer=0.04 A in-sample: +14.1% after tax
+  switch_buffer=0.04 A out-of-sample: +20.0% after tax
+  costs=x2 A in-sample: +13.5% after tax
+  costs=x2 A out-of-sample: +24.0% after tax
+  slippage=x2 A in-sample: +13.4% after tax
+  slippage=x2 A out-of-sample: +24.1% after tax
+  delay=+1 day A in-sample: +13.7% after tax
+  delay=+1 day A out-of-sample: +23.5% after tax
+  base=- B in-sample: +19.0% after tax
+  base=- B out-of-sample: +18.5% after tax
+  shortlist=15 B in-sample: +16.7% after tax
+  shortlist=15 B out-of-sample: +19.6% after tax
+  shortlist=35 B in-sample: +18.1% after tax
+  shortlist=35 B out-of-sample: +19.3% after tax
+  hold_rank=30 B in-sample: +17.4% after tax
+  hold_rank=30 B out-of-sample: +15.6% after tax
+  hold_rank=50 B in-sample: +20.4% after tax
+  hold_rank=50 B out-of-sample: +21.0% after tax
+  stop_pct=0.1 B in-sample: +20.5% after tax
+  stop_pct=0.1 B out-of-sample: +23.4% after tax
+  stop_pct=0.2 B in-sample: +21.4% after tax
+  stop_pct=0.2 B out-of-sample: +19.8% after tax
+  rebalance=weekly B in-sample: +18.7% after tax
+  rebalance=weekly B out-of-sample: +10.2% after tax
+  switch_buffer=0.0 B in-sample: +12.6% after tax
+  switch_buffer=0.0 B out-of-sample: +20.6% after tax
+  switch_buffer=0.04 B in-sample: +18.5% after tax
+  switch_buffer=0.04 B out-of-sample: +19.6% after tax
+  costs=x2 B in-sample: +18.5% after tax
+  costs=x2 B out-of-sample: +17.8% after tax
+  slippage=x2 B in-sample: +18.6% after tax
+  slippage=x2 B out-of-sample: +18.1% after tax
+  delay=+1 day B in-sample: +18.3% after tax
+  delay=+1 day B out-of-sample: +18.3% after tax
+  ablation B without=b B in-sample: +20.0% after tax
+  ablation B without=b B out-of-sample: +24.9% after tax
+  ablation B without=c B in-sample: +18.6% after tax
+  ablation B without=c B out-of-sample: +18.1% after tax
+  ablation B without=d B in-sample: +22.3% after tax
+  ablation B without=d B out-of-sample: +25.3% after tax
+  ablation B without=e B in-sample: +12.1% after tax
+  ablation B without=e B out-of-sample: +17.1% after tax
+  evidence lagged=+1 session B in-sample: +13.8% after tax
+  evidence lagged=+1 session B out-of-sample: +18.5% after tax
+Done -> C:\Users\nagar\Downloads\GitHub\stock-market-analyzer\AUDIT
