@@ -104,6 +104,16 @@ class TaxBook:
         self.st, self.lt, self.div, self.carry = s[0], s[1], s[2], [list(c) for c in s[3]]
 
 
+def invvol_mult(vol_row, staying, buys, j, cap=2.0):
+    """Inverse-volatility multiplier for buy j: (1/sigma_j) / mean(1/sigma) over staying + buys, capped; NaN sigma -> 1."""
+    inv = np.array([1.0 / vol_row[k] if vol_row[k] > 0 else np.nan for k in list(staying) + list(buys)])
+    mu = np.nanmean(inv) if np.isfinite(inv).any() else np.nan
+    v = vol_row[j]
+    if not (v > 0) or not (mu > 0):
+        return 1.0
+    return float(min((1.0 / v) / mu, cap))
+
+
 def run(D, i0, i1, plan, decide_days, a, tax_on=True, stop_pct=None, no_loss_exit=False, log_trades=True, track=False,
         emit_pending=False, init=None):
     """D: dict of numpy arrays O, C, M, DIV, LOCK_UP, LOCK_DN, EXIT_VETO (T x N) and cal.
@@ -259,7 +269,11 @@ def run(D, i0, i1, plan, decide_days, a, tax_on=True, stop_pct=None, no_loss_exi
             else:
                 px = O[i, j] * (1 + slip_j)
             px_raw = px / M[i, j]
-            budget = min(prev_eq / n * frac, cash / left)
+            if "m" in info:   # inverse-volatility sizing (DECISIONS 0c): slot x m, cash shared in proportion to m
+                m_left = sum(x[2].get("m", 1.0) for x in live[k:])
+                budget = min(prev_eq / n * frac * info["m"], cash * info["m"] / m_left)
+            else:
+                budget = min(prev_eq / n * frac, cash / left)
             sh_raw = math.floor(budget / (px_raw * 1.0013))
             while sh_raw > 0 and sh_raw * px_raw + buy_charges(sh_raw * px_raw, costs) > cash:
                 sh_raw -= 1
@@ -370,6 +384,10 @@ def run(D, i0, i1, plan, decide_days, a, tax_on=True, stop_pct=None, no_loss_exi
                                            "frac": 0.5, "add": True, "dec": i}))
                 d_buys.append(j)
                 free -= 1
+            if a.get("sizing") == "invvol" and d_buys:
+                for x in buy_q:
+                    if x[1] in d_buys:
+                        x[2]["m"] = invvol_mult(D["VOL"][i], staying, d_buys, x[1], a.get("invvol_cap", 2.0))
             decisions.append((i, sorted(d_sells), d_buys, sorted(pos)))
     # end: liquidation value at the last close, after charges and (if tax_on) tax
     i = i1 - 1

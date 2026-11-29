@@ -41,6 +41,25 @@ It was *not* adopted, because its margin was within the noise band: the 1-day-de
 
 Neighbours, re-tunings and re-runs of ideas already tested are not new ideas. The audited state is tagged `trading-closed-2026-11`.
 
+## 0c. Pre-registered test: inverse-volatility sizing (2026-11-30, trial 37, before any result)
+
+Idea from an outside review the owner chose to test (the other suggestions were declined or already tested).
+- **Rule:** at each monthly decision, the target set = holdings that stay + new buys. Each stock's σ = its 252-day
+  annualised daily volatility at the decision close (the same σ as the momentum score).
+  Multiplier m = (1/σ) / mean of (1/σ) over the target set, capped at 2.0 (= 20% of the portfolio). A missing σ gets m = 1.
+  A new buy gets equity/10 × m; the day's cash is shared among that day's buys in proportion to m.
+  Existing holdings are never resized: no rebalancing, consistent with the "no trimming" decision.
+- **Everything else as `final`:** 10 positions, shortlist 25, rank > 40 exit, no stop, vetoes, 2% switch, monthly.
+  Same costs and tax engine, P1 2006-04 to 2012, P2 2013-19, P3 2020-26.
+- **Noise band:** the larger of the costs ×2, slippage ×2 and +1-day changes from round 3 = 0.49 / 0.90 / 1.07 points/yr (P1/P2/P3).
+- **Passes if either:**
+  (A) its after-tax CAGR beats `final` by more than the noise band in all of P1, P2 and P3; or
+  (B) its after-tax CAGR is no lower than `final` minus the noise band in any period, AND its worst fall is smaller
+  by at least 4 points in every period (the lower end of the reviewer's claim).
+- **If it passes:** it is added as a comparison book in the paper bot. `final` stays frozen (section 0b). Adopting it
+  for real money would still need the section 0 gate.
+- **If it fails:** recorded and dropped. The trial count becomes 37 either way.
+
 ## 0b. Paper trading for observation (pre-registered 2026-11-29, before any live result)
 
 The owner still believes the strategy has an edge, so the paper bot runs again **for observation only**.
