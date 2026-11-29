@@ -130,3 +130,47 @@ def test_deterministic():
     r1 = run(D, 0, 300, plan, [10, 200], A)
     r2 = run(D, 0, 300, plan, [10, 200], A)
     assert np.array_equal(r1["equity"], r2["equity"]) and r1["trades"] == r2["trades"]
+
+
+def test_trim_partial_sale_basis_and_tax():
+    """Round 2: a position above trim_cap is cut back to equity/slots; cost basis and buy STT pro rata."""
+    D = _data()
+    a = dict(A, trim_cap=0.30, slots=5)
+
+    def plan(i, held):
+        return (set(), [0]) if i == 10 else (set(), [])
+    # stock 0 only: 20% at entry; force it above 30% by a jump
+    D["C"][50:, 0] *= 4
+    D["O"][50:, 0] *= 4
+    r = run(D, 0, 120, plan, [10, 100], a, tax_on=False)
+    trims = [t for t in r["trades"] if t["reason"] == "trim"]
+    assert r["n_trims"] == 1 and len(trims) == 1 and trims[0]["exit_i"] == 101
+    p = r["open"][0]
+    eq100 = r["equity"][100]
+    # after the trim the position is about equity/5 at the trim price
+    assert abs(p["sh"] * D["O"][101, 0] - eq100 / 5) < D["O"][101, 0] * 1.01
+    # basis split pro rata: remaining cost + sold cost = original cost
+    px = D["O"][11, 0] * 1.0015
+    sh = math.floor(20000 / (px * 1.0013))
+    orig = sh * px + buy_charges(sh * px, costs_dict(A))
+    assert abs(p["cost"] + trims[0]["cost"] - orig) < 1e-6
+    assert p["sh_raw"] + trims[0]["shares_raw"] == sh
+
+
+def test_atr_stop_and_extra_exit():
+    D = _data()
+    D["C"][:, 1] = np.r_[np.full(30, 100.0), np.full(370, 93.0)]
+    D["O"][:, 1] = D["C"][:, 1]
+    D["ATR"] = np.full(D["C"].shape, 2.0)
+
+    def plan(i, held):
+        return (set(), [1]) if i == 10 else (set(), [])
+    # 2.5 x ATR 2 = 5 below entry (~100.15): 93 triggers on day 30 -> sold at 31; the 15% stop would not
+    r = run(D, 0, 100, plan, [10], dict(A, atr_mult=2.5), tax_on=False)
+    assert r["trades"][0]["reason"] == "atr_stop" and r["trades"][0]["exit_i"] == 31
+    r = run(D, 0, 100, plan, [10], A, tax_on=False, stop_pct=0.15)
+    assert not r["trades"]
+    D["EXIT_X"] = np.zeros(D["C"].shape, bool)
+    D["EXIT_X"][40, 1] = True
+    r = run(D, 0, 100, plan, [10], A, tax_on=False)
+    assert r["trades"][0]["reason"] == "trend" and r["trades"][0]["exit_i"] == 41

@@ -1,6 +1,6 @@
 # PROGRESS.md — decisions, results, next steps
 
-Last updated: 2026-11-29 (Results 19: independent audit of the monthly momentum + evidence strategy -> AUDIT/).
+Last updated: 2026-11-29 (Results 20: audit round 2, variants of portfolio A -> AUDIT/round2/; Q9 fundamentals pending).
 
 ## Where we are
 
@@ -537,6 +537,20 @@ Momentum 50 TRI). Full write-up: **AUDIT/RESULTS_FOR_REVIEW.md**. Verdict: **doe
   fails (strategy never paper-traded). 6 bugs recorded in AUDIT/02_bugs_found.md (incl. a fake +62%/yr from an NSE
   dividend data error, and the NSE deals API's silent 70-row cap).
 - Known issue: `pit.liquid_universe` filters price on split-adjusted closes (AUDIT/02 bug 3) - affects Results 7-18 slightly.
+
+### 20. Audit round 2: variants of portfolio A (2026-11-29, `python -m trader audit r2 [q1..q9|final]`)
+Owner's round-2 brief: three fixed periods P1 2006-12, P2 2013-19, P3 2020-26 (P3 already seen); a variant is
+better only if it beats its baseline after tax in all three. Write-up: **AUDIT/round2/RESULTS_FOR_REVIEW_R2.md**.
+- A's concentration is normal for 5 stocks under these rules (random 5-stock portfolios are even more concentrated).
+- Best position count = **10** (worst-period CAGR 13.9% vs 9.3% for 5). 20 positions: DP charge 0.32%/round trip at Rs 1 lakh.
+- Only exit "rank exit, no -15% stop" beat its baseline in all periods (but ~half the gain shows up in random picks too).
+  Weight cap, top-300/200 universe, sector filter, ATR/trend exits, switch buffers: not better.
+- ~All profit comes from stocks outside the top 200 by turnover on the buy date.
+- Final (chosen after seeing data): 10 positions, no stop -> 16.0 / 20.9 / 23.1% after tax (DD -42/-35/-35%) vs
+  Momentum 50 fund 12.9 / 18.1 / 18.9%. Still makes 8-12%/yr without its top 5 positions. Paper-trade candidate only.
+- **Pending: Q9** point-in-time fundamentals (NSE results 2005-24 + integrated filings 2025-26, standalone, as filed)
+  -> `data/fundamentals.db`, ~40.8k filings at ~1 req/s (~11 h, started 2026-11-29). Then run
+  `python -m trader audit r2 q9,final` and finish the report.
 
 ## Phase 1: data collectors (done, tested on live NSE data 2026-11-25)
 

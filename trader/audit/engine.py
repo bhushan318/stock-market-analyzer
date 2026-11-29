@@ -11,6 +11,11 @@ Order of events on session i:
   5. mark to market at the close
   6. at the close: daily exits (stop, veto event) -> sell orders for i + 1 + delay
   7. on a decision day: plan(i, held) returns (sells, ranked buy candidates) -> orders
+Round-2 options (all off by default, so round-1 runs are unchanged):
+  a["trim_cap"]  at a decision, a position above this share of equity is partly sold back to equity/slots
+                 (whole raw shares; cost basis and buy STT pro rata; reason "trim"); freed cash waits as cash
+  a["atr_mult"]  with D["ATR"]: fixed stop at entry price - mult x ATR(signal day), checked at the close
+  D["EXIT_X"]    extra boolean exit array (e.g. weekly close below the 100-day average), reason "trend"
 Charges: costs.buy_charges / sell_charges (STT, stamp, exchange, SEBI, GST, DP).
 Tax (per FY): gain = net sale value - cost, where STT is NOT deductible (Income Tax Act s.48);
 held > 365 days -> long-term. Set-off: ST loss against ST then LT gains; LT loss only against LT;
@@ -99,7 +104,10 @@ def run(D, i0, i1, plan, decide_days, a, tax_on=True, stop_pct=None, no_loss_exi
     tb = TaxBook(t["stcg"], t["ltcg"], t["ltcg_exempt"], t["carry_years"], t["dividend"], t.get("cess", 0.0))
     cash, pos = float(a["capital"]), {}
     eq, cash_share, trades, log, tracks, maxw = [], [], [], [], [], []
-    sell_q, buy_q = {}, []   # j -> (due index, reason); [(due, j)]
+    sell_q, buy_q, trim_q = {}, [], {}   # j -> (due index, reason); [(due, j)]; j -> (due, fraction)
+    trim_cap, atr_mult = a.get("trim_cap"), a.get("atr_mult")
+    ATR, EXIT_X = D.get("ATR"), D.get("EXIT_X")
+    n_trims = 0
     tot_ch = tot_tax = tot_div = 0.0
     decide = set(decide_days)
     next_dec = {d: min([x for x in decide_days if x > d], default=i1) for d in decide_days}
@@ -132,6 +140,39 @@ def run(D, i0, i1, plan, decide_days, a, tax_on=True, stop_pct=None, no_loss_exi
                            "pnl": v - ch - p["cost"], "ret": (v - ch) / p["cost"] - 1, "days": held_days,
                            "term": "LT" if held_days > 365 else "ST", "reason": reason, "fy": fy_of(cal[i])})
 
+    def do_trim(i, j, frac):
+        nonlocal cash, tot_ch, n_trims
+        p = pos[j]
+        q_raw = math.floor(p["sh"] * M[i, j] * frac + 1e-9)
+        if q_raw < 1 or q_raw >= p["sh"] * M[i, j] - 1e-9:
+            return
+        q = q_raw / M[i, j]
+        part = q / p["sh"]
+        px = O[i, j] * (1 - slip)
+        v = q * px
+        ch = sell_charges(v, costs)
+        stt = v * costs["stt"]
+        cost_part, stt_part, ch_part = p["cost"] * part, p["buy_stt"] * part, p["ch"] * part
+        cash += v - ch
+        tot_ch += ch
+        g = (v - (ch - stt)) - (cost_part - stt_part)
+        held_days = (cal[i] - cal[p["bi"]]).days
+        if held_days > 365:
+            tb.lt += g
+        else:
+            tb.st += g
+        p["sh"] -= q
+        p["sh_raw"] = p["sh_raw"] - q_raw
+        p["cost"] -= cost_part
+        p["buy_stt"] -= stt_part
+        p["ch"] -= ch_part
+        n_trims += 1
+        if log_trades:
+            trades.append({"j": j, "entry_i": p["bi"], "exit_i": i, "entry_px_raw": p["px_raw"], "exit_px_raw": px / M[i, j],
+                           "shares_raw": q_raw, "cost": cost_part, "proceeds": v - ch, "charges": ch_part + ch,
+                           "pnl": v - ch - cost_part, "ret": (v - ch) / cost_part - 1, "days": held_days,
+                           "term": "LT" if held_days > 365 else "ST", "reason": "trim", "fy": fy_of(cal[i])})
+
     for i in range(i0, i1):
         # 1. tax for the year just closed
         if tax_on and i > i0 and fy_of(cal[i]) != fy_of(cal[i - 1]):
@@ -157,6 +198,17 @@ def run(D, i0, i1, plan, decide_days, a, tax_on=True, stop_pct=None, no_loss_exi
                 continue
             do_sell(i, j, reason)
             sell_q.pop(j)
+        for j in sorted(trim_q):
+            due_i, frac = trim_q[j]
+            if i < due_i:
+                continue
+            if j not in pos or j in sell_q:
+                trim_q.pop(j)
+                continue
+            if np.isnan(O[i, j]) or D["LOCK_DN"][i, j]:
+                continue
+            do_trim(i, j, frac)
+            trim_q.pop(j)
         # 3. buys
         prev_eq = eq[-1] if eq else cash
         live = [(d_, j) for d_, j in buy_q if d_ <= i]
@@ -184,6 +236,9 @@ def run(D, i0, i1, plan, decide_days, a, tax_on=True, stop_pct=None, no_loss_exi
             tot_ch += ch
             pos[j] = {"sh": sh_raw / M[i, j], "sh_raw": sh_raw, "px": px, "px_raw": px_raw, "cost": val + ch,
                       "ch": ch, "buy_stt": val * costs["stt"], "bi": i}
+            if atr_mult and ATR is not None:
+                atr = ATR[i - 1, j]
+                pos[j]["stop_lvl"] = px - atr_mult * atr if atr == atr else -np.inf
         buy_q = [x for x in buy_q if x[0] > i] + [x for x in keep if x[0] < buy_until]
         # 4. dividends, cash yield
         for j, p in pos.items():
@@ -217,6 +272,10 @@ def run(D, i0, i1, plan, decide_days, a, tax_on=True, stop_pct=None, no_loss_exi
                 sell_q[j] = (due, "veto")
             elif stop_pct and not no_loss_exit and not np.isnan(c) and c <= p["px"] * (1 - stop_pct):
                 sell_q[j] = (due, "stop")
+            elif "stop_lvl" in p and not np.isnan(c) and c <= p["stop_lvl"]:
+                sell_q[j] = (due, "atr_stop")
+            elif EXIT_X is not None and EXIT_X[i, j]:
+                sell_q[j] = (due, "trend")
         # 7. decision
         if i in decide:
             buy_until = next_dec[i] + 1 + delay
@@ -231,6 +290,12 @@ def run(D, i0, i1, plan, decide_days, a, tax_on=True, stop_pct=None, no_loss_exi
                         continue
                 sell_q[j] = (due, "rank")
             staying = [j for j in pos if j not in sell_q]
+            if trim_cap:
+                eqv = eq[-1]
+                for j in staying:
+                    w = pos[j]["sh"] * C[i, j] / eqv if eqv > 0 and not np.isnan(C[i, j]) else 0.0
+                    if w > trim_cap:
+                        trim_q[j] = (due, 1 - (eqv / n) / (pos[j]["sh"] * C[i, j]))
             free = n - len(staying)
             for j in cands:
                 if free <= 0:
@@ -263,4 +328,4 @@ def run(D, i0, i1, plan, decide_days, a, tax_on=True, stop_pct=None, no_loss_exi
     return {"equity": np.array(eq), "cash_share": np.array(cash_share), "trades": trades, "log": log,
             "charges": tot_ch, "tax_paid": tot_tax, "dividends": tot_div, "liq_before_tax": liq,
             "liq_after_tax": liq - final_tax, "final_tax": final_tax, "open": {j: dict(p) for j, p in pos.items()}, "tracks": tracks,
-            "open_pnl": open_pnl, "max_weight": max(maxw) if maxw else 0.0, "max_weight_end": maxw[-1] if maxw else 0.0}
+            "open_pnl": open_pnl, "n_trims": n_trims, "max_weight": max(maxw) if maxw else 0.0, "max_weight_end": maxw[-1] if maxw else 0.0}

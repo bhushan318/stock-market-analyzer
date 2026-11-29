@@ -220,7 +220,13 @@ def cmd_exits(cfg, args):
 
 
 def cmd_audit(cfg, args):
-    if args.job == "fetch":
+    if args.job == "fetch" and args.source.startswith("fin"):
+        from .audit.fundamentals import main as fin_main
+        fin_main(cfg, args.source)
+    elif args.job == "r2":
+        from .audit.round2 import main as r2_main
+        r2_main(cfg, args.source)
+    elif args.job == "fetch":
         from .audit.fetch import main as fetch_main
         fetch_main(cfg, args)
     else:
@@ -322,7 +328,7 @@ def main():
     c.add_argument("--end", help="backfill end date (default today)")
     c.add_argument("--weekends", action="store_true", help="backfill: try weekend special sessions only")
     a = sub.add_parser("audit", help="independent audit of the monthly momentum+evidence strategy")
-    a.add_argument("job", choices=["fetch", "run"])
+    a.add_argument("job", choices=["fetch", "run", "r2"])
     a.add_argument("source", nargs="?", default="all")
     sub.add_parser("capital", help="Rs 25k vs 1 lakh vs 50k/month SIP, multi-strategy pools")
     sub.add_parser("strategies", help="popular swing strategies on one engine, 2006-2026").add_argument(

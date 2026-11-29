@@ -114,8 +114,9 @@ def final_score(S, use):
     return sc
 
 
-def make_plan(S, a, dec_idx, sector, mode="B", use=None, switch=None, rng=None):
+def make_plan(S, a, dec_idx, sector, mode="B", use=None, switch=None, rng=None, buy_ok=None):
     """mode A: momentum order; B/C: final score order; R: random order of eligible stocks.
+    buy_ok: optional (len(dec_idx) x N) bool, extra buy filter (round 2: sector trend, fundamentals).
     Returns plan(i, held) for engine.run."""
     pos_of = {d: k for k, d in enumerate(dec_idx)}
     use = a["evidence"]["use"] if use is None else use
@@ -135,6 +136,8 @@ def make_plan(S, a, dec_idx, sector, mode="B", use=None, switch=None, rng=None):
             short = np.where(rk <= n_short)[0]
             short = short[~veto[short]]
             order = short[np.argsort(-score[k][short], kind="stable")]
+        if buy_ok is not None:
+            order = order[buy_ok[k][order]]
         cnt = {}
         for j in held:
             if j not in sells and sector[j]:
