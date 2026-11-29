@@ -12,6 +12,15 @@ Caveats: Momentum 50 history mostly back-calculated, overlapping windows, its fu
 transactions CSV or CAS after the first instalment. Then on the Pi: backfill, enable the three sipwatch timers
 (sipwatch/README.md). Watch the USB disk (dropped out 28 Nov; the disk timer now alerts within 15 minutes).
 
+## Paper bot back on for observation (2026-11-29, DECISIONS.md 0b)
+
+`config.yaml trading.paper_observation: true` allows `paper init|run`; execution stays blocked (`trading.enabled: false`).
+Success rule pre-registered in DECISIONS.md 0b (12-month review after the 2027-11-30 decision vs 50/50 Nifty 500 /
+Momentum 50, after tax). **On the Pi:** `cd ~/stock-market-analyzer && git pull && .venv/bin/python -m trader paper init`,
+refresh the service file (`cp deploy/trader-paper.service ~/.config/systemd/user/ && systemctl --user daemon-reload`),
+`systemctl --user enable --now trader-paper.timer`, then `.venv/bin/python -m trader paper run --quiet` once and check `paper status`.
+First decision at the 2026-11-30 close (recorded by the 12-01 20:30 run). Do NOT enable trader-exec timers.
+
 ## Trading switched off (2026-11-29) and how to re-enable it
 
 - Switched off:

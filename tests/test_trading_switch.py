@@ -33,3 +33,21 @@ def test_repo_config_is_disabled():
     import yaml
     from trader import ROOT
     assert yaml.safe_load(open(ROOT / "config.yaml", encoding="utf8"))["trading"]["enabled"] is False
+
+
+def test_paper_observation_runs_paper_but_not_exec(capsys, monkeypatch):
+    called = []
+    monkeypatch.setattr("trader.paper_live.main", lambda cfg, args: called.append("paper"))
+    monkeypatch.setattr("trader.execution.main", lambda cfg, args: called.append("exec"))
+    cfg = {"trading": {"enabled": False, "paper_observation": True}}
+    M.cmd_paper(cfg, SimpleNamespace(job="run"))
+    for job in ("run", "listen", "kite-check"):
+        M.cmd_exec(cfg, SimpleNamespace(job=job))
+    assert called == ["paper"] and capsys.readouterr().out.count("Trading is disabled") == 3
+
+
+def test_repo_config_paper_observation_only():
+    import yaml
+    from trader import ROOT
+    t = yaml.safe_load(open(ROOT / "config.yaml", encoding="utf8"))["trading"]
+    assert t["paper_observation"] is True and t["enabled"] is False

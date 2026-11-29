@@ -232,6 +232,12 @@ def trading_enabled(cfg):
     return bool((cfg.get("trading") or {}).get("enabled", False))
 
 
+def paper_enabled(cfg):
+    """Paper bot may run for observation (trading.paper_observation) without unlocking execution."""
+    t = cfg.get("trading") or {}
+    return bool(t.get("enabled", False) or t.get("paper_observation", False))
+
+
 def cmd_exec(cfg, args):
     if args.job in ("run", "listen", "kite-check") and not trading_enabled(cfg):
         print(TRADING_OFF)
@@ -301,7 +307,7 @@ def cmd_history(cfg, args):
 
 
 def cmd_paper(cfg, args):
-    if args.job in ("run", "init") and not trading_enabled(cfg):
+    if args.job in ("run", "init") and not paper_enabled(cfg):
         print(TRADING_OFF)
         return
     from .paper_live import main as paper_main

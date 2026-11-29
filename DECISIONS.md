@@ -41,6 +41,31 @@ It was *not* adopted, because its margin was within the noise band: the 1-day-de
 
 Neighbours, re-tunings and re-runs of ideas already tested are not new ideas. The audited state is tagged `trading-closed-2026-11`.
 
+## 0b. Paper trading for observation (pre-registered 2026-11-29, before any live result)
+
+The owner still believes the strategy has an edge, so the paper bot runs again **for observation only**.
+- `config.yaml trading.paper_observation: true` runs the paper bot only. `trading.enabled` stays false, so
+  execution (exec run/listen/kite-check) is still blocked. No real money; the SIP decision in section 0 is unchanged.
+- Strategy frozen as audited: book `final` (10 positions, shortlist 25, sell at rank > 40, no stop, vetoes, 2% switch,
+  monthly), ₹1 lakh. The shadow books keep running for comparison. **No rule changes during the test** (a change
+  restarts the clock and counts as a new trial).
+- Start: decision at the 2026-11-30 close, fills at the 2026-12-01 open. **Review: after the 2027-11-30 decision**
+  (12 months). A 6-month look (June 2027) is information only; it triggers nothing.
+- **Benchmark:** ₹1 lakh put in at the 2026-12-01 open, split 50/50 between Nifty 500 TRI − 0.27% and Nifty500 Momentum 50
+  TRI − 0.5%. Both the benchmark and the book are valued as if sold at the review date, after tax.
+
+**Success = all four, after tax, at the 12-month review:**
+1. Book `final` ends above the benchmark.
+2. It still ends above the benchmark with the profit of its single best position removed (net of 20% tax).
+3. Its worst fall from a peak during the year is ≤ 25%.
+4. `paper parity` shows the live decisions match the backtest engine, with no operational errors left unfixed.
+
+**What follows:**
+- **All four pass:** the strategy has earned another 12 months of paper trading. After that, the section 0 gate is
+  re-run with the live months counted separately. Real money still needs that gate (≥ 80%) and the section 6 gates.
+  One good year is not enough, because the strategy trails or beats a fund by ±20 points in a normal year.
+- **Any one fails:** paper bot off, and the project stays closed under section 0.
+
 ---
 
 ## 1. Current baseline (paper only)
@@ -173,6 +198,10 @@ Reusable parts: data download and indicator code only, after review.
 ## 8. Log
 
 Add one entry per decision or test round. Newest first.
+
+- 2026-11-29 — **Paper bot back on, observation only** (section 0b). New flag `trading.paper_observation: true`; execution
+  stays locked (`trading.enabled: false`). Success rule pre-registered: 12-month review after the 2027-11-30 decision vs a
+  50/50 Nifty 500 / Momentum 50 benchmark, after tax. No new trial; the count stays at 36.
 
 - 2026-11-29 — SIP tooling and research.
   - `sipwatch/` is live on the Pi: daily heartbeat, Saturday summary, disk check every 15 minutes.
