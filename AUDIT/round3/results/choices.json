@@ -1,0 +1,30 @@
+{
+ "r3_3": {
+  "best_n_on_P1P2": 10,
+  "best_n_P1P2_min": 0.1385439884925661,
+  "exits_beating_base_on_P1P2": [
+   "ii rank exit only, no stop",
+   "iii rank exit + 2.5 x ATR(20) stop"
+  ],
+  "pick_on_P1P2": "10 positions + ii rank exit only, no stop",
+  "pick_on_P1P2P3_round2": "10 positions + ii rank exit only, no stop",
+  "same_choice": true,
+  "pick_P1P2": [
+   0.159519845421072,
+   0.20854188466320434
+  ],
+  "pick_P3": 0.23077889616291536,
+  "fund_P3": 0.18908604575010735,
+  "pick_P3_rank_of_candidates": 2,
+  "n_candidates": 8,
+  "pick_lead_over_median_candidate_P1P2": 0.038601807720189174,
+  "pick_lead_over_median_candidate_P3": 0.06391078540115369
+ },
+ "r3_2_safety_net_chosen": false,
+ "r3_1_checks_below_fund": [
+  "12 start months: worst (P3)",
+  "hold rank 30 (P2)",
+  "hold rank 50 (P2)",
+  "positions 12 (P3)"
+ ]
+}

@@ -108,18 +108,16 @@ collect:                     # NSE data collectors (python -m trader collect ...
                              # universe incl. stocks that later collapsed. false = Nifty 500 + ETFs + extras
   extra_symbols: []
 
-paper:                         # Gate 1 paper trading (trader/paper.py) - no real orders
-  capital: 100000              # per book: strategy part + Nifty 500 index-fund part
-  strategy_share: 0.25         # owner's choice 2026-11-27 (75/25 keeps the worst fall ~21% in 2021-26)
-  positions: 5
-  exit_rank: 50                # sell when out of the top 50
-  regime_ma: 200               # no new buys/sells while Nifty 500 is below this moving average
-  etf_fee: 0.002               # index-fund expense ratio per year
-  history_days: 800            # calendar days of market.db loaded for the signals
-  db: data/paper.db
-  books:                       # name: universe
-    main: top500
-    large: top200
+paper:                         # paper trading of the audit final configuration (trader/paper_live.py) - NO real orders
+  db: data/paper_live.db       # the old weekly-rule books (trader/paper.py, data/paper.db) are no longer updated
+  start: "2026-11-30"          # first decision = close of November's last session; first fills at the next open
+  history_start: "2023-06-01"  # market data loaded for the signals (momentum/volatility need ~1.5 years incl. warm-up)
+  inputs_anchor: "2026-06-01"  # announcements / F&O ban / corporate actions kept from here (90-day veto look-back)
+  index_anchor: "2025-01-01"   # Nifty 500 index history for the 200-day market switch
+  books:                       # name: overrides of the audit settings below (Rs 1 lakh each, monthly, switch 2%)
+    final: {slots: 10, shortlist: 25, hold_rank: 40, stop_pct: null}           # audit round 2 final configuration
+    shadow_5_stop15: {slots: 5, shortlist: 25, hold_rank: 40, stop_pct: 0.15}  # round-1 base A
+    shadow_10_stop15: {slots: 10, shortlist: 25, hold_rank: 40, stop_pct: 0.15}
 
 audit:                       # independent audit of the monthly momentum + evidence strategy (AUDIT/)
   capital: 100000

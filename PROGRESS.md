@@ -1,6 +1,7 @@
 # PROGRESS.md — decisions, results, next steps
 
-Last updated: 2026-11-29 (Results 20: audit round 2, variants of portfolio A -> AUDIT/round2/; Q9 fundamentals pending).
+Last updated: 2026-11-29 (Results 21: audit round 3 checks on the final config -> AUDIT/round3/; paper bot switched to it;
+Q9 + Q10 pending the filing download). Strategy decisions and what was tested: **DECISIONS.md** (read it first).
 
 ## Where we are
 
@@ -551,6 +552,33 @@ better only if it beats its baseline after tax in all three. Write-up: **AUDIT/r
 - **Pending: Q9** point-in-time fundamentals (NSE results 2005-24 + integrated filings 2025-26, standalone, as filed)
   -> `data/fundamentals.db`, ~40.8k filings at ~1 req/s (~11 h, started 2026-11-29). Then run
   `python -m trader audit r2 q9,final` and finish the report.
+
+### 21. Audit round 3: checks on the final configuration (2026-11-29, `python -m trader audit r3 [robust|nostop|selection|small|q10]`)
+Write-up: **AUDIT/round3/RESULTS_FOR_REVIEW_R3.md**. Final config = 10 positions, shortlist 25, rank > 40 exit, no stop.
+- Robust to costs x2 (15.5/19.9/22.3% P1/P2/P3), slippage x2, 1-day delay; 99-100th percentile vs 1,000 random
+  portfolios with the same exit (medians 8.4/7.0/9.4% reproduce round 2). Below the Momentum 50 fund: hold rank 30
+  and 50 in P2 (17.4/17.2 vs 18.1%); positions 12 and the worst start month tie it in P3 (18.88 vs 18.91%).
+- Selection bias: round-2 rules on P1+P2 only pick the same rule, by 0.006 pts over the 2.5xATR stop (P3 16.2%).
+- No stop: 10/478 positions fell > 40%, 2 > 60% (GITANJALI 2013 -90%, PCJEWELLER 2023 -80%: lower-circuit runs).
+  Rank exit + -30% stop lost in all periods (13.6/20.3/20.7%) -> rejected.
+- 90% of profit from stocks outside the top 200; slippage x3 on them only costs 0.3-1.0 pts/yr.
+- Q10 dev run: sector-strength features leaked survivorship (label presence IC +0.11) -> dropped. Without them, no
+  ML portfolio beat the momentum order. **Pending: Q9 + final Q10** when `data/fundamentals.db` is complete
+  (`python -m trader audit r2 q9,final` then `python -m trader audit r3 q10`), then finish the R3 report.
+
+**Paper bot switched (2026-11-29): `trader/paper_live.py`** replaces the weekly rule (`trader/paper.py` now only
+keeps the Telegram helpers; old books stay in data/paper.db). Books in data/paper_live.db, Rs 1 lakh each:
+`final`, `shadow_5_stop15` (round-1 base A), `shadow_10_stop15`. Each run tops up data/audit.db from NSE (announcements,
+F&O ban, corporate actions, Nifty 500 index; same requests as `audit fetch`), loads 2023-06 -> latest with the audit
+loader and replays the books with the audit engine. First decision: 2026-11-30 close, recorded by the 2026-12-01
+20:30 run, fills at the 12-01 open. Simulated on the PC for May-Oct 2026 month-ends: 18/18 decisions identical
+to the full-history backtest (AUDIT/round3/results/paper_parity_simulated.csv).
+**On the Pi (owner or Claude on the Pi):** `cd ~/stock-market-analyzer && git pull && .venv/bin/python -m trader paper init`
+then `.venv/bin/python -m trader paper run --quiet` once (first input top-up ~5 min) and check `paper status`.
+Timer unchanged (trader-paper.timer 20:30 IST); refresh the service file (new description, 45-min timeout):
+`cp deploy/trader-paper.service ~/.config/systemd/user/ && systemctl --user daemon-reload`.
+After 2026-12-01: `paper parity` on the Pi, or copy data/paper_live.db + the DB snapshot to the PC and run
+`python -m trader paper parity` there (full-history backtest) to confirm the first rebalance.
 
 ## Phase 1: data collectors (done, tested on live NSE data 2026-11-25)
 

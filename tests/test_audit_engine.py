@@ -174,3 +174,32 @@ def test_atr_stop_and_extra_exit():
     D["EXIT_X"][40, 1] = True
     r = run(D, 0, 100, plan, [10], A, tax_on=False)
     assert r["trades"][0]["reason"] == "trend" and r["trades"][0]["exit_i"] == 41
+
+
+def test_per_position_slippage_multiplier():
+    D = _data()
+
+    def plan(i, held):
+        return ({1} if i == 50 else set(), [1] if i == 10 else [])
+    base = run(D, 0, 100, plan, [10, 50], A, tax_on=False)
+    D["SLIP_MULT"] = np.ones(D["C"].shape)
+    D["SLIP_MULT"][10, 1] = 3.0   # read on the signal day (10) for the buy at 11; kept for the sale
+    x3 = run(D, 0, 100, plan, [10, 50], A, tax_on=False)
+    tb, tx = base["trades"][0], x3["trades"][0]
+    assert math.isclose(tx["entry_px_raw"] / tb["entry_px_raw"], (1 + 3 * A["slippage"]) / (1 + A["slippage"]))
+    assert math.isclose(tx["exit_px_raw"] / tb["exit_px_raw"], (1 - 3 * A["slippage"]) / (1 - A["slippage"]))
+
+
+def test_emit_pending_and_decision_log():
+    D = _data()
+
+    def plan(i, held):
+        return (set(held), [2, 1])
+    # decision on the last session: orders are returned, not filled
+    r = run(D, 0, 21, plan, [10, 20], dict(A, slots=2), tax_on=False, emit_pending=True)
+    assert sorted(r["open"]) == [1, 2]
+    assert r["pending_sells"] == {1: "rank", 2: "rank"} and r["pending_buys"] == []
+    assert r["decisions"][0] == (10, [], [2, 1], [])
+    assert r["decisions"][1][0] == 20 and r["decisions"][1][1] == [1, 2]
+    r2 = run(D, 0, 21, plan, [10, 20], dict(A, slots=2), tax_on=False)
+    assert r2["pending_sells"] == {} and len(r2["decisions"]) == 1  # a backtest never decides on its last session

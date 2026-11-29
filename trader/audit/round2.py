@@ -46,7 +46,7 @@ class R2:
         self.ctx, self.a, self.cap = ctx, ctx.a, ctx.a["capital"]
 
     def run(self, start, end, over=None, mode="A", tax_on=True, rng=None, buy_ok=None, D_extra=None,
-            switch=True, log=True):
+            switch=True, log=True, score=None, track=False):
         ctx = self.ctx
         a = copy.deepcopy(ctx.a)
         for k, v in (over or {}).items():
@@ -55,10 +55,10 @@ class R2:
         i0, i1 = ctx.span(start, end)
         days = [d for d in dec if i0 <= d < i1 - 1]
         sw = ctx.switch(a["switch"]["buffer"]) if switch else None
-        plan = signals.make_plan(S, a, dec, ctx.sector, mode, None, sw, rng, buy_ok)
+        plan = signals.make_plan(S, a, dec, ctx.sector, mode, None, sw, rng, buy_ok, score)
         D = dict(ctx.base_D, EXIT_VETO=S["exit_veto"])
         D.update(D_extra or {})
-        r = engine.run(D, i0, i1, plan, days, a, tax_on=tax_on, stop_pct=a.get("stop_pct"), log_trades=log)
+        r = engine.run(D, i0, i1, plan, days, a, tax_on=tax_on, stop_pct=a.get("stop_pct"), log_trades=log, track=track)
         r["i0"], r["i1"], r["dates"], r["cap"] = i0, i1, ctx.cal[i0:i1], a["capital"]
         return r
 

@@ -183,6 +183,19 @@ def _ddmmyyyy(d):
     return d.strftime("%d-%m-%Y")
 
 
+# URL builders shared by the one-off history fetch and the daily live top-up (paper_live.refresh_inputs)
+def url_ban(d):
+    return f"{nse.ARCHIVE}/archives/fo/sec_ban/fo_secban_{d:%d%m%Y}.csv"
+
+
+def url_ann(a, b):
+    return f"{nse.WWW}/api/corporate-announcements?index=equities&from_date={_ddmmyyyy(a)}&to_date={_ddmmyyyy(b)}"
+
+
+def url_ca(a, b):
+    return f"{nse.WWW}/api/corporates-corporateActions?index=equities&from_date={_ddmmyyyy(a)}&to_date={_ddmmyyyy(b)}"
+
+
 NIFTY = "https://www.niftyindices.com"
 
 
@@ -256,8 +269,7 @@ def main(cfg, args):
         fetch_daily_files("deliv", lambda d: f"{nse.ARCHIVE}/archives/equities/mto/MTO_{d:%d%m%Y}.DAT", parse_mto, "deliv",
                           date(2005, 1, 1), date(2019, 12, 31))
     elif src == "ban":
-        fetch_daily_files("ban", lambda d: f"{nse.ARCHIVE}/archives/fo/sec_ban/fo_secban_{d:%d%m%Y}.csv", parse_ban, "fo_ban",
-                          date(2006, 1, 1), today)
+        fetch_daily_files("ban", url_ban, parse_ban, "fo_ban", date(2006, 1, 1), today)
     elif src in ("deals_bulk", "deals_block"):
         # the API returns at most 70 rows per request (monthly windows were truncated): one day per request
         kind = src.split("_")[1]
@@ -270,11 +282,9 @@ def main(cfg, args):
                       f"{k}_deals&from={_ddmmyyyy(a)}&to={_ddmmyyyy(b)}", lambda d, k=kind: parse_deals_api(d, k), "deals_hist",
                       date(2005, 1, 1), today, 31)
     elif src == "ann":
-        fetch_api("ann", lambda a, b: f"{nse.WWW}/api/corporate-announcements?index=equities&from_date={_ddmmyyyy(a)}"
-                  f"&to_date={_ddmmyyyy(b)}", parse_ann_api, "ann_hist", date(2008, 1, 1), today, 3)
+        fetch_api("ann", url_ann, parse_ann_api, "ann_hist", date(2008, 1, 1), today, 3)
     elif src == "ca":
-        fetch_api("ca", lambda a, b: f"{nse.WWW}/api/corporates-corporateActions?index=equities&from_date={_ddmmyyyy(a)}"
-                  f"&to_date={_ddmmyyyy(b)}", parse_ca_api, "corp_actions", date(2005, 1, 1), today, 92)
+        fetch_api("ca", url_ca, parse_ca_api, "corp_actions", date(2005, 1, 1), today, 92)
     elif src == "index":
         fetch_index()
     elif src == "lists":

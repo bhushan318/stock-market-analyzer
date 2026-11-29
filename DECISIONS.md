@@ -1,0 +1,156 @@
+# DECISIONS.md — strategy decision log
+
+Read this file at the start of every session, before changing strategy code.
+It records what has been decided, on what evidence, and what is still open.
+Do not change the live or paper strategy unless a change is listed under "Decided".
+New ideas go under "Open questions" and are tested with the audit rules below.
+
+Last updated: 2026-11-29 (audit round 3 robustness/no-stop/selection/small-stock done; Q9, Q10 pending)
+
+---
+
+## 1. Current baseline (paper only)
+
+Configuration chosen after audit round 2 (portfolio A, 10 positions, no price stop):
+- Universe: top 500 NSE stocks by 6-month median turnover, ≥ ₹5 cr/day traded, price ≥ ₹50,
+  not in ASM/GSM, no 5% price band.
+- Score: average z-score of (12-1 month return ÷ volatility) and (6-1 month return ÷ volatility).
+  Must be above the 200-day average and within 25% of the 52-week high. Shortlist top 25.
+- Vetoes: SEBI order, auditor resignation, fraud allegation, pledge increase (90 days), F&O ban.
+- Portfolio: top 10, equal weight at entry (~₹10k each at ₹1 lakh), max 2 per sector. No weight cap.
+- Rebalance: monthly (last trading day), executed at next open. Hold while in momentum top 40.
+- Exits: momentum rank > 40 at the monthly rebalance, or any veto event. No price stop (provisional).
+- Market switch: no new buys when Nifty 500 is > 2% below its 200-day average; resume > 2% above.
+- Capital when live: ₹1,00,000. Delivery (CNC) only. No F&O positions, margin or leverage.
+
+Status: NOT approved for real money. Chosen after seeing the data (~25 variants), so treat as a hypothesis.
+Round 3: robust to costs ×2, slippage ×2, 1-day delay; 99th–100th percentile vs random; but hold-rank
+neighbours 30/50 fall below the Momentum 50 fund in P2, and the round-2 exit choice was a 0.006-point coin flip
+(the runner-up ATR stop makes 16.2% in P3, below the fund). Pending: Q9 (fundamentals), Q10 (ML ranking).
+Paper: `trader/paper_live.py` runs this configuration plus two shadow books (5 positions + −15% stop = round-1
+base A; 10 positions + −15% stop) with the backtest's own code; first decision 2026-11-30 close (needs `git pull`
++ `paper init` on the Pi). Parity simulated on the PC: 18/18 decisions identical to the backtest re-run.
+
+---
+
+## 2. Decided (with evidence)
+
+| Decision | Evidence | Date |
+|---|---|---|
+| Monthly rebalance, not weekly | Weekly: OOS after-tax CAGR 10.2% vs ~18% monthly (round 1, criterion 6) | 2026-11-29 |
+| Keep the market switch | Smaller crash losses in every stress window, e.g. 2008 A −43% vs Momentum 50 index −70%; Mar 2020 −15% vs −37% | 2026-11-29 |
+| Drop "never sell below buy price" (rule C) | Full period 3.4%/yr after tax; avg 4.2 of 5 positions at a loss; one position held 6,981 days; worst open −97%. Its OOS gain came from one forced tax sale | 2026-11-29 |
+| Drop stage 2 evidence score (delivery %, F&O build-up, promoter/bulk deals, results) | +4.9/yr in-sample, −6.2/yr out-of-sample vs A; 35% of picks change if data shifts one day; promoter/deal signal predicted worse returns | 2026-11-29 |
+| No profit-target exits (e.g. "sell at +5%") | Profits come from big winners: avg win +39–41% vs avg loss −15–16% at a 42% win rate. A cap removes the source of returns | 2026-11-29 |
+| Retire the old Streamlit ML app (`StockPrediction.py`, `nifty_50_analyzer.py`) for decisions | See section 3 | 2026-11-29 |
+| Benchmark to beat: Nifty500 Momentum 50 TRI − 0.5% expense, after tax (fund held > 12 months) | At ₹1 lakh, fund gains are mostly within the ₹1.25 lakh LTCG exemption; DIY swing gains pay 20% STCG | 2026-11-29 |
+| 10 positions, not 5 | Highest worst-period after-tax CAGR: 13.9% vs 9.3% for 5; smaller start-date spread (4.5–6.4 vs up to 9.7 points) (round 2, Q2) | 2026-11-29 |
+| Exit on momentum rank only; no −15% stop (provisional) | Beat the stop in P1/P2/P3: 16.0/20.9/23.1% vs 13.9/19.1/17.2%. But random portfolios gain ~half as much from the same change, so much of it is an exit effect (Q5) | 2026-11-29 |
+| Keep market switch at 2% buffer | No switch: P1 6.9%, −56% DD. 0% and 4% buffers each lost in at least one period (Q7) | 2026-11-29 |
+| No weight cap / trimming | Trims sold winners early; one P3 trim cost 4.6 points/yr at 10 positions (Q3) | 2026-11-29 |
+| Keep top-500 universe; no top-200/300 restriction | Top 200 and 300 lost in at least one period (Q4) | 2026-11-29 |
+| No sector-index filter | Worse in P1 and P3; P3 drawdown −54% (Q6) | 2026-11-29 |
+| No ATR or 100-day-average exits | Each lost to rank-only exit in at least one period (Q5) | 2026-11-29 |
+| No −30% catastrophic stop | Lost to rank-only exit in all of P1/P2/P3: 13.6/20.3/20.7% vs 16.0/20.9/23.1% (round 3, R3.2) | 2026-11-29 |
+| Shortlist size 20–30 is irrelevant at 10 positions | Identical results; buys never reach rank 20 (R3.1) | 2026-11-29 |
+| No sector-strength features or filters without point-in-time labels | Having a today-label alone predicts 3-month returns (IC +0.11, t 6.8): survivorship leak (R3, Q10 dev run) | 2026-11-29 |
+
+---
+
+## 3. Retired: old ML per-stock models and ML stock selection
+
+Covers `StockModelComparison` (per-stock next-day direction models) and `Nifty50Analyzer`
+(ranking Nifty 50 stocks by each stock's model test results to pick "top buys" and "expected 5-day returns").
+Not part of the current working method or the paper bot (confirmed by Bhushan, 2026-11-29).
+Kept here so it is not reintroduced. Not to be used for any buy/sell decision. Reasons:
+
+1. Best model chosen using test-period return (composite score = 40% test return), then tuned. The test is not out-of-sample.
+2. Reported strategy history includes training-period predictions (models predict on data they were trained on).
+3. Scaler fitted on all data before the train/test split (leak).
+4. No transaction costs or tax, with signals that can switch daily.
+5. Default 1-month test period annualised (×252/21) and shown as "expected" return. One lucky month becomes ~40%/yr.
+6. ~500 rows per stock, 50+ features, next-day direction target: noise-level signal, heavy overfitting.
+7. Stock selection ranks 50 stocks by these test results, so it picks the luckiest model-stock pairs, not the best stocks.
+8. Today's Nifty 50 list used for history (survivorship bias); `LARSEN.NS` should be `LT.NS`.
+
+Replacement: audit question 10 (one cross-sectional model ranking the momentum shortlist,
+walk-forward yearly retraining, fixed hyperparameters, costs and tax, shuffled-target check).
+Reusable parts: data download and indicator code only, after review.
+
+---
+
+## 4. Open questions (audit round 2)
+
+| # | Question | Status |
+|---|---|---|
+| Q1 | Is A's dependence on a few trades normal for momentum? | done: normal for 5 stocks (random portfolios even more concentrated); Momentum 50 comparison not possible |
+| Q2 | Number of stocks | done: 10 |
+| Q3 | Weight cap | done: no cap |
+| Q4 | Universe size | done: keep top 500. Open concern: 86–109% of P2/P3 profit from stocks outside top 200 |
+| Q5 | Exits | done: rank only (provisional) |
+| Q6 | Sector filter | done: rejected |
+| Q7 | Market switch buffer | done: 2% |
+| Q8 | Hybrid with funds | done: DIY beat Momentum fund in P1/P2, lost in P3 (with stop); 50/50 lowest P3 drawdown |
+| Q9 | Fundamental filters (point-in-time only): profitability, quality, P/E extremes | pending (filing download ~11 h) |
+| R3.1 | Robustness: costs ×2, slippage ×2, delay, start months, neighbours, random percentile | done: survives costs/slippage/delay; flags: hold rank 30/50 below fund in P2, positions 12 and worst start month tie fund in P3 |
+| R3.2 | No-stop risk | done: 10/478 positions fell > 40%, 2 > 60% (GITANJALI −90%, PCJEWELLER −80%, lower-circuit runs); −30% safety net rejected |
+| R3.3 | Selection bias (round-2 rules on P1+P2 only) | done: same pick, but by 0.006 pts over the ATR stop, which makes 16.2% in P3 |
+| R3.4 | Small-stock effect | done: 90% of profit from outside top 200; slippage ×3 on them costs 0.3–1.0 pts/yr, still above fund |
+| Q10 | ML ranking vs plain momentum score (RF, LightGBM, ridge, average, past-best; shuffled check) | pending (needs Q9 data); dev run without fundamentals: no ML portfolio beat momentum order in any window |
+| — | News/event layer (Gemini labels) | paper only; no historical test possible |
+
+---
+
+## 5. Rules for changing the strategy
+
+1. An idea becomes part of the strategy only after it passes the audit tests. Until then it is a paper experiment.
+2. The 2019–2026 out-of-sample period has been seen. A change counts as better only if it beats
+   current baseline A, after tax, in all three periods: P1 2006-04→2012-12, P2 2013-01→2019-12, P3 2020-01→latest.
+3. Variants are fixed before running. No adding variants after seeing results without labelling them
+   "chosen after seeing the data".
+4. Every result must also pass: costs ×2, slippage ×2, one-day execution delay, parameter neighbours.
+5. Treat out-of-sample CAGR > 35% or Sharpe > 1.5 as a likely bug until proven otherwise.
+6. Point-in-time data only. Fundamentals from filing date. No current/restated aggregator data in backtests.
+7. Paper and live use the same signal code.
+8. If nothing beats the momentum fund benchmark after tax, the answer is the fund. That is a valid outcome.
+
+---
+
+## 6. Gates before real money
+
+1. Integrity tests all pass (round 1: 6/7; paper/live parity pending until paper trading runs).
+2. Chosen configuration passes section 5 in all three periods.
+3. Paper trading for at least 3 months with signal parity confirmed (paper picks = backtest picks on the same dates).
+4. Static IP registered with the broker; order size limits, kill switch, daily heartbeat alerts in place.
+5. Explicit go-ahead from Bhushan before any live order. Start ₹1,00,000 maximum.
+
+---
+
+## 7. Known data gaps (could change conclusions)
+
+- Universe is top 500 by turnover, not point-in-time Nifty 500; includes small caps funds can't hold.
+- Results-growth signal has no usable history; promoter-trade history incomplete; ~950 deal days possibly truncated.
+- Sector labels are today's. ASM/GSM and 5% bands only from 2026-11-27. Circuits inferred, not from band files.
+- Delisted stocks exit at last close (optimistic). Tax at today's rates for all years.
+
+---
+
+## 8. Log
+
+Add one entry per decision or test round. Newest first.
+
+- 2026-11-29 — Audit round 3 (part 1). Final config robust to costs ×2 (15.5/19.9/22.3%), slippage ×2, 1-day delay;
+  99th–100th percentile vs 1,000 random portfolios with the same exit. Hold rank 30/50 below the fund in P2. Round-2
+  selection re-run on P1+P2 picks the same rule by 0.006 pts (runner-up: 16.2% in P3). No-stop risk: 2 positions
+  lost > 60%; −30% safety net lost in every period (rejected). Q10 dev run found a survivorship leak in sector
+  features (dropped). Paper bot switched to final config + 2 shadows (shared audit code; simulated parity 18/18).
+  Q9 and Q10 pending the filing download.
+
+- 2026-11-29 — Audit round 2 (Q1–Q8). Final config: 10 positions, rank-only exit, switch 2%. After tax
+  16.0/20.9/23.1% (P1/P2/P3) vs Momentum 50 fund 12.9/18.1/18.9%; max DD −42/−35/−35%; 8–12%/yr without top-5
+  positions. Chosen after seeing data from ~25 variants: hypothesis for paper trading only. Q9 pending; Q10 not in the
+  round 2 prompt (moved to round 3); robustness on final config not yet run. No engine bugs; NSE results API change (2025) and XBRL
+  "OneD" context handled.
+- 2026-11-29 — Audit round 1 complete. Verdict: strategy B fails 5 of 8 criteria. Stage 2 and rule C dropped.
+  Six bugs fixed (false dividends, F&O 2-digit years, deals API 70-row cap, concentration check ignoring open
+  positions, two minor). Base A kept for paper and round 2. Old ML app retired. Round 2 prompt issued (Q1–Q10).

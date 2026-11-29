@@ -25,7 +25,7 @@ import pandas as pd
 
 from .. import ROOT
 from ..pit import UNI, apply_symbol_changes, load_panel, load_symbol_changes
-from .fetch import DB as AUDIT_DB
+from .fetch import connect as audit_connect
 
 # --- veto and promoter-buying rules on announcement category + text (keyword rules; precision
 #     is reported in AUDIT/01_integrity_tests.md with samples). Case-insensitive.
@@ -45,6 +45,7 @@ VETO_RULES = {
 PROMOTER_BUY = r"\bpromoter\w*[^.]{0,120}\b(acqui|purchas|bought|buy)|\b(acqui|purchas)\w*[^.]{0,120}\bby (the )?promoter"
 PROMOTER_EXCLUDE = r"\b(sale|sold|dispos|pledge|release|encumbr|revocation)\b"
 RAW_CACHE = ROOT / "data" / "audit_raw.pkl"
+LABELS_CSV = UNI / "sector_labels_audit.csv"   # frozen industry labels (Nifty 500 list 2026-11 + Nifty 200), PC = Pi
 
 
 def _rename(df, sym="symbol", date="date"):
@@ -115,16 +116,28 @@ def decision_dates(cal, how="monthly"):
     return np.sort(g.max().values)
 
 
+def _fno_frame():
+    """Futures OI per stock: data/fno.db (PC history) or the Pi's market.db fno_daily (extra collector)."""
+    for db in (ROOT / "data" / "fno.db", ROOT / "data" / "market.db"):
+        if db.exists():
+            con = sqlite3.connect(db)
+            if con.execute("SELECT 1 FROM sqlite_master WHERE name='fno_daily'").fetchone():
+                return pd.read_sql("SELECT date, symbol, fut_oi FROM fno_daily WHERE kind='stock'", con)
+    return pd.DataFrame(columns=["date", "symbol", "fut_oi"])
+
+
 def load_raw(cfg, start="2005-01-01", use_cache=True):
     """Slow part (~10 min): panel + side tables, symbols renamed. Cached in data/audit_raw.pkl and
-    rebuilt when any source DB is newer than the cache."""
+    rebuilt when any source DB is newer than the cache. use_cache=False with a recent `start` is the
+    live (Pi) path: same tables, recent window only, history.db not needed from 2020 on."""
     srcs = [ROOT / "data" / f for f in ("history.db", "market.db", "fno.db", "audit.db")]
     if use_cache and RAW_CACHE.exists() and RAW_CACHE.stat().st_mtime > max(x.stat().st_mtime for x in srcs if x.exists()):
         print("Loading cached audit inputs ...", flush=True)
         return pickle.load(open(RAW_CACHE, "rb"))
     a = cfg["audit"]
-    print("Loading panel 2005-2026 ...", flush=True)
-    p = load_panel(db=[ROOT / "data" / "history.db", ROOT / "data" / "market.db"], start=start)
+    print(f"Loading panel {start} -> latest ...", flush=True)
+    dbs = [ROOT / "data" / "history.db"] if start < "2020-01-01" else []
+    p = load_panel(db=dbs + [ROOT / "data" / "market.db"], start=start)
     u = a["universe"]
     med_rank = p["TO"].fillna(0).rolling(u["rank_window"], min_periods=u["rank_window"] // 2).median()
     # symbols ever inside the top 1.5 x N by turnover: a superset of every day's universe (a stock
@@ -135,18 +148,18 @@ def load_raw(cfg, start="2005-01-01", use_cache=True):
     for k in ("O", "H", "L", "C", "TO", "DELIV", "M"):
         raw[k] = p[k][syms]
     del p
-    con = sqlite3.connect(AUDIT_DB)
+    con = audit_connect()
     keep = set(syms)
     print("  side tables ...", flush=True)
     mto = _rename(pd.read_sql("SELECT date, symbol, deliv_pct FROM deliv WHERE series='EQ'", con))
     raw["mto"] = mto[mto.symbol.isin(keep)]
-    fo = _rename(pd.read_sql("SELECT date, symbol, fut_oi FROM fno_daily WHERE kind='stock'",
-                             sqlite3.connect(ROOT / "data" / "fno.db")))
+    fo = _rename(_fno_frame())
     raw["fo"] = fo[fo.symbol.isin(keep)]
     raw["fno_dates"] = sorted(pd.to_datetime(fo["date"]).unique())
     raw["ban"] = _rename(pd.read_sql("SELECT date, symbol FROM fo_ban", con))
     raw["deals"] = _rename(pd.read_sql("SELECT date, kind, symbol, client, side, qty, price FROM deals_hist WHERE side='BUY'", con))
-    ann = pd.read_sql("SELECT ts, symbol, category, text FROM ann_hist", con)
+    side0 = (pd.Timestamp(start) - pd.Timedelta(days=400)).date().isoformat()  # side tables: window + 400 days
+    ann = pd.read_sql("SELECT ts, symbol, category, text FROM ann_hist WHERE ts >= ?", con, params=(side0,))
     ann["ts"] = pd.to_datetime(ann["ts"], errors="coerce")
     ann = ann.dropna(subset=["ts"])
     ann["date"] = ann["ts"].dt.normalize()
@@ -163,12 +176,15 @@ def load_raw(cfg, start="2005-01-01", use_cache=True):
     raw["ih"] = pd.read_sql("SELECT name, date, close, tri FROM index_hist", con, parse_dates=["date"])
     lab = {}
     n500 = UNI / "nifty500_2026-11.csv"
-    if n500.exists():
+    if LABELS_CSV.exists():
+        lab = dict(pd.read_csv(LABELS_CSV).itertuples(index=False, name=None))
+    elif n500.exists():
         lab.update({r.Symbol.strip(): r.Industry for r in pd.read_csv(n500).itertuples()})
     for s_, ind in con.execute("SELECT symbol, industry FROM lists WHERE list='nifty200' AND industry IS NOT NULL"):
         lab.setdefault(s_, ind)
     raw["labels"] = lab
-    pickle.dump(raw, open(RAW_CACHE, "wb"), protocol=pickle.HIGHEST_PROTOCOL)
+    if use_cache:
+        pickle.dump(raw, open(RAW_CACHE, "wb"), protocol=pickle.HIGHEST_PROTOCOL)
     return raw
 
 

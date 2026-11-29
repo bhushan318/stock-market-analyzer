@@ -226,6 +226,9 @@ def cmd_audit(cfg, args):
     elif args.job == "r2":
         from .audit.round2 import main as r2_main
         r2_main(cfg, args.source)
+    elif args.job == "r3":
+        from .audit.round3 import main as r3_main
+        r3_main(cfg, args.source)
     elif args.job == "fetch":
         from .audit.fetch import main as fetch_main
         fetch_main(cfg, args)
@@ -295,7 +298,7 @@ def cmd_history(cfg, args):
 
 
 def cmd_paper(cfg, args):
-    from .paper import main as paper_main
+    from .paper_live import main as paper_main
     paper_main(cfg, args)
 
 
@@ -328,7 +331,7 @@ def main():
     c.add_argument("--end", help="backfill end date (default today)")
     c.add_argument("--weekends", action="store_true", help="backfill: try weekend special sessions only")
     a = sub.add_parser("audit", help="independent audit of the monthly momentum+evidence strategy")
-    a.add_argument("job", choices=["fetch", "run", "r2"])
+    a.add_argument("job", choices=["fetch", "run", "r2", "r3"])
     a.add_argument("source", nargs="?", default="all")
     sub.add_parser("capital", help="Rs 25k vs 1 lakh vs 50k/month SIP, multi-strategy pools")
     sub.add_parser("strategies", help="popular swing strategies on one engine, 2006-2026").add_argument(
@@ -351,8 +354,10 @@ def main():
     h.add_argument("job", choices=["fetch", "status"])
     h.add_argument("--start", default="2005-01-01")
     h.add_argument("--end", default="2019-12-31")
-    pp = sub.add_parser("paper", help="Gate 1 paper trading (no real orders): init / run / status / telegram (setup) / chatid")
-    pp.add_argument("job", choices=["init", "run", "status", "chatid", "telegram"])
+    pp = sub.add_parser("paper", help="paper trading of the audit final configuration (no real orders): "
+                                      "init / run / status / parity / simulate / telegram (setup) / chatid")
+    pp.add_argument("job", choices=["init", "run", "status", "parity", "simulate", "chatid", "telegram"])
+    pp.add_argument("--start", help="simulate: first decision date of the simulated books (default 2026-05-29)")
     pp.add_argument("--force", action="store_true", help="init: wipe and restart the paper books")
     pp.add_argument("--quiet", action="store_true", help="run: print only, no Telegram")
     sub.add_parser("etf").add_argument("--broad", action="store_true",

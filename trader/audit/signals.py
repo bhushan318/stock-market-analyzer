@@ -114,13 +114,16 @@ def final_score(S, use):
     return sc
 
 
-def make_plan(S, a, dec_idx, sector, mode="B", use=None, switch=None, rng=None, buy_ok=None):
+def make_plan(S, a, dec_idx, sector, mode="B", use=None, switch=None, rng=None, buy_ok=None, score=None):
     """mode A: momentum order; B/C: final score order; R: random order of eligible stocks.
     buy_ok: optional (len(dec_idx) x N) bool, extra buy filter (round 2: sector trend, fundamentals).
+    score: optional (len(dec_idx) x N) order of the shortlist instead of the momentum score (round 3, Q10 ML);
+           the shortlist itself, the hold/exit rank, vetoes and the sector cap still use the momentum rank.
     Returns plan(i, held) for engine.run."""
     pos_of = {d: k for k, d in enumerate(dec_idx)}
     use = a["evidence"]["use"] if use is None else use
-    score = S["mom"] if mode == "A" else final_score(S, use)
+    if score is None:
+        score = S["mom"] if mode == "A" else final_score(S, use)
     n_short, hold, cap = a["shortlist"], a["hold_rank"], a["max_per_sector"]
 
     def plan(i, held):
@@ -135,7 +138,8 @@ def make_plan(S, a, dec_idx, sector, mode="B", use=None, switch=None, rng=None, 
         else:
             short = np.where(rk <= n_short)[0]
             short = short[~veto[short]]
-            order = short[np.argsort(-score[k][short], kind="stable")]
+            sc = np.nan_to_num(score[k][short], nan=-np.inf)
+            order = short[np.argsort(-sc, kind="stable")]
         if buy_ok is not None:
             order = order[buy_ok[k][order]]
         cnt = {}
