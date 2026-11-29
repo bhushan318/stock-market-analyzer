@@ -5,7 +5,7 @@ It records what has been decided, on what evidence, and what is still open.
 Do not change the live or paper strategy unless a change is listed under "Decided".
 New ideas go under "Open questions" and are tested with the audit rules below.
 
-Last updated: 2026-11-29 (audit round 3 complete incl. Q9, Q10; paper bot live on the Pi from the 30 Nov close)
+Last updated: 2026-11-29 (audit round 3 complete incl. Q9, Q10; edge probability gate 31%; paper bot live on the Pi from the 30 Nov close)
 
 ---
 
@@ -139,6 +139,11 @@ Reusable parts: data download and indicator code only, after review.
 ## 8. Log
 
 Add one entry per decision or test round. Newest first.
+
+- 2026-11-29 — Edge probability (AUDIT/edge_probability/RESULTS_EDGE.md). **Gate number 31%**. Final configuration
+  vs Momentum 50 fund after tax, monthly: excess +3.6 pts/yr, tracking error 21.5%, IR 0.17. Block bootstrap
+  P(excess > 0) 76%. Deflated Sharpe with 36 trials 31% (26% / 21% with N = 72 / 144). Skeptical prior N(0, 2 pts):
+  posterior +0.5 ± 1.9 pts, P > 0 61%, P > 1 pt 39%. P(ahead of the fund) after 1 / 3 / 5 / 10 years: 51 / 52 / 52 / 53%.
 
 - 2026-11-29 — Round 3 Q9 + Q10 (round 3 complete). Q9: no fundamental filter testable. TTM-profit coverage is 0% in
   2006–07 and 61–77% in 2018–20, and equity is missing before 2022 (NSE removed 1,483 old pages; 2018–19 quarters

@@ -1,7 +1,7 @@
 # PROGRESS.md — decisions, results, next steps
 
 Last updated: 2026-11-29 (Results 21: audit round 3 complete -> AUDIT/round3/RESULTS_FOR_REVIEW_R3.md; Q9 not
-testable, Q10 ML loses to momentum order; paper bot + dry-run exec running on the Pi, first decision 30 Nov close).
+testable, Q10 ML loses to momentum order; edge probability gate 31% -> AUDIT/edge_probability/; paper bot + dry-run exec running on the Pi, first decision 30 Nov close).
 **Next:** after the 1 Dec fills run `paper parity` on the Pi; watch the USB disk (dropped out 28 Nov); owner decides
 whether to add the Q12 split entry as a 4th paper book. Strategy decisions and what was tested: **DECISIONS.md** (read it first).
 

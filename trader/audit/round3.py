@@ -373,6 +373,11 @@ class R3:
         print("Q12 entry timing ...", flush=True)
         run_q12(self)
 
+    def edge(self):
+        from .edge import run_edge
+        print("Edge probability ...", flush=True)
+        run_edge(self)
+
     def q10nofund(self):  # development run while the Q9 filing download is incomplete
         from .ml import run_q10
         run_q10(self, use_fund=False)
