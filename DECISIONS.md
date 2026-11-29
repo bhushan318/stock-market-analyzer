@@ -37,7 +37,7 @@ It was *not* adopted, because its margin was within the noise band: the 1-day-de
 **Reopening rule.** Only a genuinely new idea reopens the trading project, and it must go through these steps in order:
 1. Write it down and pre-register it in this file, with its adoption gate, before any test is run.
 2. Judge it with the same edge-probability gate: deflated Sharpe over all trials so far, plus the skeptical Bayesian check; the lower number must be ≥ 80%.
-3. Count every variant tried as a trial. The count starts at 36 and only goes up.
+3. Count every variant tried as a trial. The count started at 36 and only goes up (37 after 0c).
 
 Neighbours, re-tunings and re-runs of ideas already tested are not new ideas. The audited state is tagged `trading-closed-2026-11`.
 
@@ -59,6 +59,8 @@ Idea from an outside review the owner chose to test (the other suggestions were 
 - **If it passes:** it is added as a comparison book in the paper bot. `final` stays frozen (section 0b). Adopting it
   for real money would still need the section 0 gate.
 - **If it fails:** recorded and dropped. The trial count becomes 37 either way.
+- **Result (2026-11-30): FAIL, dropped.** CAGR -0.3/-0.5/-0.0 pts, worst fall only 0.5/1.9/1.6 pts smaller (needed 4).
+  AUDIT/invvol/RESULTS_INVVOL.md. Trial count now 37.
 
 ## 0b. Paper trading for observation (pre-registered 2026-11-29, before any live result)
 
@@ -217,6 +219,10 @@ Reusable parts: data download and indicator code only, after review.
 ## 8. Log
 
 Add one entry per decision or test round. Newest first.
+
+- 2026-11-30 — Inverse-volatility sizing (0c, trial 37): **fail**, dropped. Near-identical returns, falls 0.5-1.9 pts
+  smaller vs the 4 required. Other outside-review ideas declined by the owner (F&O-ban exit, faster crash exit, 200-day
+  buffer) or already tested (15-20 stocks, liquidity floor, entry timing, survivorship, tax). Trial count 37.
 
 - 2026-11-29 — **Paper bot back on, observation only** (section 0b). New flag `trading.paper_observation: true`; execution
   stays locked (`trading.enabled: false`). Success rule pre-registered: 12-month review after the 2027-11-30 decision vs a

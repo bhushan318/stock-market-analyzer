@@ -20,6 +20,7 @@ Momentum 50, after tax). **On the Pi:** `cd ~/stock-market-analyzer && git pull 
 refresh the service file (`cp deploy/trader-paper.service ~/.config/systemd/user/ && systemctl --user daemon-reload`),
 `systemctl --user enable --now trader-paper.timer`, then `.venv/bin/python -m trader paper run --quiet` once and check `paper status`.
 First decision at the 2026-11-30 close (recorded by the 12-01 20:30 run). Do NOT enable trader-exec timers.
+2026-11-30: inverse-volatility sizing tested (DECISIONS 0c, trial 37): FAIL (AUDIT/invvol/RESULTS_INVVOL.md); `final` unchanged.
 
 ## Trading switched off (2026-11-29) and how to re-enable it
 
