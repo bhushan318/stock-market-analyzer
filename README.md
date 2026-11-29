@@ -1,11 +1,19 @@
 # Stock Market Analyzer
 
-Two things live in this repo:
+**Status 2026-11-29: the trading project is closed.** The momentum strategy failed the edge-probability gate (31% vs 80%),
+so no real money goes to it. The decision is a monthly SIP into a Nifty 500 index fund (direct plan).
+See DECISIONS.md, section 0. The audited state is tagged `trading-closed-2026-11`.
 
 | Part | Files | Status |
 |---|---|---|
-| **`trader/` – swing-trading engine** | `trader/`, `config.yaml`, `tests/` | Active. Model + backtest for a small-capital take-profit strategy on Nifty 50. |
-| Legacy Streamlit app | `app.py`, `StockPrediction.py`, `nifty_50_analyzer.py` | Old version, kept for reference. Its backtest numbers are not reliable (see "Why the rewrite"). |
+| **`sipwatch/` – SIP tracker (Pi)** | `sipwatch/`, `deploy/sipwatch-*`, `FUND_SELECTION.md` | **Active.** NAV/TRI tracking, alerts, weekly summary, tax-harvest plan. See `sipwatch/README.md`. |
+| **`auditor/` – strategy tester** | `auditor/`, `AUDIT/` | Kept and reusable: point-in-time data, engine with Indian costs and taxes, robustness, random portfolios, edge-probability gate. See `auditor/README.md` and `AUDIT/PRODUCT_NOTES.md`. |
+| `trader/` – trading bot and research | `trader/`, `config.yaml` | **Off** (`trading.enabled: false`). Paper bot and dry-run execution are kept, not scheduled. NSE data collectors still run on the Pi. |
+| Legacy Streamlit app | `app.py`, `StockPrediction.py`, `nifty_50_analyzer.py` | Old version, kept for reference only. |
+
+Tests: `.venv/bin/python -m pytest -q tests` (all must pass). The SIP tracker's CAS import also needs `requirements-sip.txt`.
+
+The sections below describe the original swing-trading engine (historical).
 
 ## The strategy being tested
 
@@ -26,7 +34,7 @@ cd stock-market-analyzer
 python3 -m venv .venv
 .venv/bin/pip install --upgrade pip
 .venv/bin/pip install -r requirements-trader.txt
-.venv/bin/python -m pytest -q tests          # should print "6 passed"
+.venv/bin/python -m pytest -q tests          # all tests should pass
 ```
 
 On Windows use `.venv\Scripts\python` instead of `.venv/bin/python`.

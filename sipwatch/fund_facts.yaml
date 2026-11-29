@@ -1,0 +1,3 @@
+# Fund facts for the SIP tracker: only numbers with a public source and date (FUND_SELECTION.md). Refresh monthly.
+# The tracker alerts on a TER increase or an exit-load change between snapshots, and when the newest is > 40 days old.
+snapshots: []

@@ -10,3 +10,11 @@ universes/nse_etfs.csv
 backfill.log
 universes/nse_symbol_changes.csv
 backfill_weekends.log
+
+# SIP tracker: personal statements and transactions are never committed (they live in ~/.sipwatch/ by default)
+.sipwatch/
+private/
+*CAS*.pdf
+*cas*.pdf
+sip_transactions*.csv
+*statement*.pdf

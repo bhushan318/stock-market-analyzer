@@ -1,9 +1,25 @@
 # PROGRESS.md — decisions, results, next steps
 
-Last updated: 2026-11-29 (Results 21: audit round 3 complete -> AUDIT/round3/RESULTS_FOR_REVIEW_R3.md; Q9 not
-testable, Q10 ML loses to momentum order; edge probability gate 31% -> AUDIT/edge_probability/; paper bot + dry-run exec running on the Pi, first decision 30 Nov close).
-**Next:** after the 1 Dec fills run `paper parity` on the Pi; watch the USB disk (dropped out 28 Nov); owner decides
-whether to add the Q12 split entry as a 4th paper book. Strategy decisions and what was tested: **DECISIONS.md** (read it first).
+Last updated: 2026-11-29. **TRADING PROJECT CLOSED** (edge-probability gate 31% < 80%; DECISIONS.md section 0;
+tag `trading-closed-2026-11`). Decision: monthly SIP into a Nifty 500 index fund, direct plan.
+**Now active:** `sipwatch/` (SIP tracker on the Pi), `FUND_SELECTION.md` (fund comparison; the choice is the owner's),
+`AUDIT/index_comparison/` (Nifty 500 vs size/factor/sector indices). `auditor/` (the strategy tester) is kept and reusable.
+**Next (owner):** choose the fund and runner-up; set `sip.fund`, `sip.runner_up` and `sip.instalment` in config.yaml; give the
+transactions CSV or CAS after the first instalment. Then on the Pi: backfill, enable the three sipwatch timers
+(sipwatch/README.md). Watch the USB disk (dropped out 28 Nov; the disk timer now alerts within 15 minutes).
+
+## Trading switched off (2026-11-29) and how to re-enable it
+
+- Switched off:
+  - `config.yaml trading.enabled: false`: `paper run|init` and `exec run|listen|kite-check` print a notice and do nothing.
+  - On the Pi, `trader-paper.timer`, `trader-exec.timer` and `trader-exec-listen.service` are disabled and stopped.
+  - The NSE data collectors (trader-collect-*) still run, so the data keeps growing for any future pre-registered test.
+- Kept: all code, data (`data/paper_live.db`, `data/exec.db`, market.db) and audit results.
+- **Re-enabling** is a single flag plus the timers, and only after DECISIONS.md section 0's reopening rule has been met:
+  set `trading.enabled: true`, then on the Pi run
+  `systemctl --user enable --now trader-paper.timer` (paper), and for dry-run execution also
+  `systemctl --user enable --now trader-exec.timer trader-exec-listen.service`.
+- Live orders remain behind their own double lock (`exec.mode: live` plus `.env EXEC_LIVE`). Q13 (live execution) is cancelled.
 
 ## Where we are
 
