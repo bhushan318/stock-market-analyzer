@@ -24,6 +24,9 @@ def run(cfg, job, source="all", args=None):
     if job == "invvol":
         from .invvol import run_invvol
         return run_invvol(cfg)
+    if job == "usmix":
+        from .us_mix import run_usmix
+        return run_usmix()
     if job == "indices":
         from .index_compare import run_indices
         return run_indices()
@@ -37,7 +40,7 @@ def run(cfg, job, source="all", args=None):
 def main():
     ap = argparse.ArgumentParser(prog="python -m auditor")
     ap.add_argument("--config", default=None)
-    ap.add_argument("job", choices=["fetch", "run", "r2", "r3", "indices", "sipmix", "invvol"])
+    ap.add_argument("job", choices=["fetch", "run", "r2", "r3", "indices", "sipmix", "invvol", "usmix"])
     ap.add_argument("source", nargs="?", default="all")
     a = ap.parse_args()
     run(load_config(a.config), a.job, a.source, a)

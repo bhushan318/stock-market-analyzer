@@ -8,6 +8,10 @@ tag `trading-closed-2026-11`). Decision: monthly SIP into a Nifty 500 index fund
 70/30, 50/50, 0/100), after tax. 70/30 adds ~+2 pts/yr in the median 10-year window (50/50 ~+3.5), and more Momentum 50 beat
 plain Nifty 500 in 93-98% of 5-year windows even at a 1.5%/yr fund cost; crash -66/-67/-70% vs -64%; trails up to ~1.5 yr.
 Caveats: Momentum 50 history mostly back-calculated, overlapping windows, its fund cost not sourced yet. Owner's choice.
+`AUDIT/us_mix/RESULTS_US_MIX.md` (2026-11-30, `python -m auditor usmix`, pre-registered): 70/30 and 80/20 Nifty 500 / S&P 500
+(direct via LRS, after Indian tax + 0.5% FX spread each way) both PASS: beat 100% N500 in 98% of 10-yr SIPs (+0.9/+1.3 pts
+median), worst fall -59/-56% vs -64%. But S&P in USD (10.8%/yr) < N500 (11.9%): the rupee's 3.6%/yr fall did the work;
+the crash cushioning (corr 0.32; 2008 -37% vs -63%) is the sturdier part. US momentum (MTUM) added nothing. Owner's choice.
 **Next (owner):** choose the fund and runner-up; set `sip.fund`, `sip.runner_up` and `sip.instalment` in config.yaml; give the
 transactions CSV or CAS after the first instalment. Then on the Pi: backfill, enable the three sipwatch timers
 (sipwatch/README.md). Watch the USB disk (dropped out 28 Nov; the disk timer now alerts within 15 minutes).
