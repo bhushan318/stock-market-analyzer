@@ -286,6 +286,75 @@ class R3:
         x3, _ = table(self.r2, "slippage x3 on stocks outside the top 200", "R3.4", **FINAL, D_extra={"SLIP_MULT": SM})
         pd.DataFrame(self.flag(base + x3)).to_csv(RES / "r3_4_small_slippage.csv", index=False)
 
+    def posdist(self):
+        """Per-position returns of the final configuration (after charges, before tax; open positions at liquidation
+        value), profit concentration, and the average return per trade implied by the CAGR."""
+        print("Position-return distribution ...", flush=True)
+        from .run import metrics
+        rows, R = [], {}
+        cash_rate = self.ctx.a["cash_rate"]
+        for per, (s, e) in PERIODS.items():
+            pre = self.r2.run(s, e, tax_on=False, **FINAL)
+            post = self.r2.run(s, e, tax_on=True, log=False, **FINAL)
+            m = metrics(pre, post, self.cap)
+            P = positions(self.ctx, pre)
+            ret = np.array([p["ret"] for p in P])
+            pnl = np.array([p["pnl"] for p in P])
+            days = np.array([((self.ctx.cal[min(p["xi"], len(self.ctx.cal) - 1)] - self.ctx.cal[p["ei"]]).days) for p in P])
+            R[per] = ret
+            srt = np.sort(pnl)[::-1]
+            share = {f"profit_share_top{q}pct": float(srt[:max(1, int(round(len(srt) * q / 100)))].sum() / pnl.sum())
+                     for q in (5, 10, 20)}
+            w, l_ = ret[ret > 0], ret[ret <= 0]
+            # implied average return per trade: CAGR_pre ~= turnover x r_trade + cash share x cash rate
+            turn, cash_sh = m["turnover_per_yr"], m["time_in_cash"]
+            implied = (m["cagr_pre_tax"] - cash_sh * cash_rate) / turn
+            cost_w = (np.array([p["cost"] for p in P]))
+            rows.append({"period": per, "positions": len(P), "open_at_end": int(sum(p["open"] for p in P)),
+                         "mean": ret.mean(), "median": float(np.median(ret)),
+                         **{f"p{q}": float(np.percentile(ret, q)) for q in (10, 25, 75, 90, 99)},
+                         "win_rate": float((ret > 0).mean()), "avg_win": float(w.mean()), "avg_loss": float(l_.mean()),
+                         "avg_hold_months": float(days.mean() / 30.44), "median_hold_months": float(np.median(days) / 30.44),
+                         **share, "cagr_pre_tax": m["cagr_pre_tax"], "cagr_after_tax": m["cagr_after_tax"],
+                         "turnover_per_yr": turn, "time_in_cash": cash_sh, "positions_per_yr": len(P) / m["years"],
+                         "implied_avg_return_per_trade": implied,
+                         "cost_weighted_mean_return": float((ret * cost_w).sum() / cost_w.sum())})
+        T = pd.DataFrame(rows)
+        T.to_csv(RES / "final_position_returns.csv", index=False)
+        print(T.round(3).T.to_string(), flush=True)
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        ink, ink2, blue = "#191919", "#666666", "#257de0"
+        fig, axs = plt.subplots(2, 2, figsize=(11, 6.4), sharex=True)
+        bins = np.arange(-100, 305, 10)
+        for ax, per in zip(axs.flat, PERIODS):
+            x = R[per] * 100
+            over = int((x > 300).sum())
+            ax.hist(np.clip(x, -100, 299.9), bins=bins, color=blue, edgecolor="white", linewidth=1)
+            ax.axvline(0, color=ink2, lw=0.8)
+            r = T[T.period == per].iloc[0]
+            ax.set_title(f"{per}: {int(r.positions)} positions, median {r['median']:+.1%}, mean {r['mean']:+.1%}",
+                         fontsize=10, color=ink, loc="left")
+            if over:
+                ax.annotate(f"{over} above +300%\n(max {x.max():+.0f}%)", xy=(297, 0), xytext=(230, ax.get_ylim()[1] * 0.6),
+                            fontsize=8, color=ink2, arrowprops={"arrowstyle": "->", "color": ink2, "lw": 0.8})
+            for sp in ("top", "right"):
+                ax.spines[sp].set_visible(False)
+            for sp in ("left", "bottom"):
+                ax.spines[sp].set_color(ink2)
+            ax.tick_params(colors=ink2, labelsize=8)
+            ax.grid(axis="y", color="#e6e6e6", lw=0.6)
+            ax.set_axisbelow(True)
+        for ax in axs[1]:
+            ax.set_xlabel("return per position, % (after charges, before tax; 10-point bins)", fontsize=9, color=ink2)
+        for ax in axs[:, 0]:
+            ax.set_ylabel("positions", fontsize=9, color=ink2)
+        fig.suptitle("Final configuration: per-position returns", fontsize=12, color=ink, x=0.01, ha="left")
+        fig.tight_layout()
+        fig.savefig(CH / "final_position_returns_hist.png", dpi=120, facecolor="white")
+        plt.close(fig)
+
     def q10(self):
         from .ml import run_q10
         run_q10(self, use_fund=True)
