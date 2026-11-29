@@ -129,7 +129,7 @@ def make_plan(S, a, dec_idx, sector, mode="B", use=None, switch=None, rng=None, 
     def plan(i, held):
         k = pos_of[i]
         rk, veto = S["rank"][k], S["veto"][k]
-        sells = {j for j in held if not (rk[j] <= hold)}
+        sells = set() if a.get("no_rank_exit") else {j for j in held if not (rk[j] <= hold)}
         if switch is not None and not switch[i]:
             return sells, []
         if mode == "R":

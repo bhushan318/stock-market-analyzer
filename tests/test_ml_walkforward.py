@@ -58,3 +58,10 @@ def test_past_best_never_uses_the_predicted_year():
     pred.loc[P.year == 2013, "a"] = P.loc[P.year == 2013, "fwd3"]
     _, pick = ml.combine(P, pred)
     assert pick[2012] == "c" and pick[2013] == "b"
+
+
+def test_first_cross_close_based():
+    from trader.audit.styles import first_cross
+    assert first_cross(np.array([0.01, -0.06, 0.07]), 0.05, 0.05) == ("stop", -0.06)
+    assert first_cross(np.array([0.02, 0.051, -0.2]), 0.05, 0.05) == ("hit", 0.051)
+    assert first_cross(np.array([0.02, -0.03]), 0.05, 0.05) == ("timeout", -0.03)

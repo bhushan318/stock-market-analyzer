@@ -355,6 +355,10 @@ class R3:
         fig.savefig(CH / "final_position_returns_hist.png", dpi=120, facecolor="white")
         plt.close(fig)
 
+    def q15(self):
+        from .styles import run_q15
+        run_q15(self)
+
     def q10(self):
         from .ml import run_q10
         run_q10(self, use_fund=True)

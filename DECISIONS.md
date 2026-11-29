@@ -139,6 +139,12 @@ Reusable parts: data download and indicator code only, after review.
 
 Add one entry per decision or test round. Newest first.
 
+- 2026-11-29 — Round 3 Q15. (A) "+5% before −5%" on the momentum shortlist: p = 50–57% in every period, group and
+  filter (best rule min 53.7%; rule needs 75%) -> no +5/−5 portfolio. Expected return per trade after 0.5% costs
+  ≈ 0–1%. (B) Trailing stops instead of the rank exit (20/30/40%): none beats the final configuration in all of
+  P1–P3 (40% trail: 10.3/10.0/33.5%; its P3 is CUPID + two long holds) -> not adopted. Per-position returns of the
+  final config: median ~0%, top 5% of positions = 125% of full-period profit.
+
 - 2026-11-29 — Execution module built (trader/execution.py), DRY-RUN only: Kite Personal API, limit CNC orders
   (close ±0.5%), ≤ 12 orders/day, ≤ ₹15,000/order, buys ≤ cash, idempotent tags, retries, daily reconciliation
   (mismatch halts), Telegram approval and /stop, heartbeat. Live mode locked (config + .env phrase). Static IP not

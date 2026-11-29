@@ -23,6 +23,7 @@ Round-3 options:
                  first window day with D["DIP"] true, else day-5 open) | "limit" (limit a["limit_pct"] below the
                  decision close, filled at min(open, limit) when D["L"] reaches it, else day-5 close) | "split"
                  (half "open", half "limit"; one position). Window = 5 sessions from the day after the decision.
+  a["trail_pct"] trailing stop: sell when the close is this far below the highest close since buying (round 3, Q15)
   init           start from a given book instead of cash (trader/execution.py plans the live account's orders with
                  a one-session run of this engine)
   emit_pending   also run the close-of-day exits and the decision on the LAST session and return the
@@ -119,7 +120,7 @@ def run(D, i0, i1, plan, decide_days, a, tax_on=True, stop_pct=None, no_loss_exi
         cash, pos = float(init["cash"]), {j: dict(p) for j, p in init["pos"].items()}
     eq, cash_share, trades, log, tracks, maxw = [], [], [], [], [], []
     sell_q, buy_q, trim_q = {}, [], {}   # j -> (due index, reason); [(due, j, info)]; j -> (due, fraction)
-    trim_cap, atr_mult = a.get("trim_cap"), a.get("atr_mult")
+    trim_cap, atr_mult, trail = a.get("trim_cap"), a.get("atr_mult"), a.get("trail_pct")
     ATR, EXIT_X, SLIPM = D.get("ATR"), D.get("EXIT_X"), D.get("SLIP_MULT")
     n_trims = 0
     decisions = []   # (decision index, rank sells, buy orders best first, held before the decision)
@@ -282,7 +283,7 @@ def run(D, i0, i1, plan, decide_days, a, tax_on=True, stop_pct=None, no_loss_exi
                 p["buy_stt"] += val * costs["stt"]
                 continue
             pos[j] = {"sh": sh_raw / M[i, j], "sh_raw": sh_raw, "px": px, "px_raw": px_raw, "cost": val + ch,
-                      "ch": ch, "buy_stt": val * costs["stt"], "bi": i, "slip": slip_j}
+                      "ch": ch, "buy_stt": val * costs["stt"], "bi": i, "slip": slip_j, "hi": px}
             if atr_mult and ATR is not None:
                 atr = ATR[i - 1, j]
                 pos[j]["stop_lvl"] = px - atr_mult * atr if atr == atr else -np.inf
@@ -298,6 +299,10 @@ def run(D, i0, i1, plan, decide_days, a, tax_on=True, stop_pct=None, no_loss_exi
             cash *= (1 + rate_day) ** (cal[i] - cal[i - 1]).days
         # 5. mark
         mv = sum(p["sh"] * C[i, j] for j, p in pos.items() if not np.isnan(C[i, j]))
+        if trail:
+            for j, p in pos.items():
+                if not np.isnan(C[i, j]) and C[i, j] > p.get("hi", 0.0):
+                    p["hi"] = C[i, j]
         eq.append(cash + mv)
         if pos and cash + mv > 0:
             wmax = max(p["sh"] * C[i, j] for j, p in pos.items() if not np.isnan(C[i, j])) if mv > 0 else 0.0
@@ -317,6 +322,8 @@ def run(D, i0, i1, plan, decide_days, a, tax_on=True, stop_pct=None, no_loss_exi
             c = C[i, j]
             if D["EXIT_VETO"][i, j]:
                 sell_q[j] = (due, "veto")
+            elif trail and not np.isnan(c) and c <= p.get("hi", np.inf) * (1 - trail):
+                sell_q[j] = (due, "trail")
             elif stop_pct and not no_loss_exit and not np.isnan(c) and c <= p["px"] * (1 - stop_pct):
                 sell_q[j] = (due, "stop")
             elif "stop_lvl" in p and not np.isnan(c) and c <= p["stop_lvl"]:

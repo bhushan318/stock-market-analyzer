@@ -232,3 +232,17 @@ def test_entry_timing_dip_limit_split():
     r = run(D, 0, 40, plan, [10], dict(A, entry="split"), tax_on=False)
     assert list(r["open"]) == [1] and len(r["fills"]) == 2 and r["open"][1]["bi"] == 11
     assert 0.95 * 20000 < r["open"][1]["cost"] <= 20000 * 1.01
+
+
+def test_trailing_stop_from_highest_close():
+    D = _data()
+    D["C"][:, 1] = np.r_[np.full(20, 100.0), np.full(20, 150.0), np.full(360, 119.0)]
+    D["O"][:, 1] = D["C"][:, 1]
+
+    def plan(i, held):
+        return (set(), [1]) if i == 10 else (set(), [])
+    # high 150 -> 20% trail level 120: the close of 119 on day 40 triggers, sold at the open of day 41
+    r = run(D, 0, 100, plan, [10], dict(A, trail_pct=0.20), tax_on=False)
+    assert r["trades"][0]["reason"] == "trail" and r["trades"][0]["exit_i"] == 41
+    r = run(D, 0, 100, plan, [10], dict(A, trail_pct=0.25), tax_on=False)
+    assert not r["trades"]
