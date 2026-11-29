@@ -1,6 +1,6 @@
 """Audit round 3, Q11: does the 200-day market switch help a monthly SIP into a Nifty 500 index fund?
 
-    python -m trader audit r3 q11
+    python -m auditor r3 q11
 
 Fixed before running (owner's brief):
   money      Rs 1 lakh on the first trading day of every month, from the start of each period

@@ -1,6 +1,6 @@
 """Audit round 3, Q12: can global cues or dips improve entry prices? (buys of the final configuration only)
 
-    python -m trader audit r3 q12
+    python -m auditor r3 q12
 
 Fixed before running (owner's brief). The stock bought at a monthly rebalance is unchanged; only the buy's timing and
 price change, inside a window of 5 sessions starting the day after the decision; waiting cash earns the liquid rate

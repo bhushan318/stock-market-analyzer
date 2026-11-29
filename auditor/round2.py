@@ -1,7 +1,7 @@
 """Audit round 2 (AUDIT/round2/): pre-registered variants of portfolio A, each in three fixed periods
 P1 2006-04 -> 2012-12, P2 2013-01 -> 2019-12, P3 2020-01 -> latest, plus the full period.
 
-    python -m trader audit r2 [q1|q2|...|q8|q9|final|all]
+    python -m auditor r2 [q1|q2|...|q8|q9|final|all]
 
 Every run starts with Rs 1 lakh (or the stated capital) on its own period; all returns after charges.
 Rules of the round (from the brief): only the listed variants; a variant is "better" only if it beats its
@@ -16,7 +16,7 @@ import time
 import numpy as np
 import pandas as pd
 
-from .. import ROOT
+from . import ROOT
 from . import engine, signals
 from .data import derive
 from .run import Ctx, drawdown, metrics, stress, yearly

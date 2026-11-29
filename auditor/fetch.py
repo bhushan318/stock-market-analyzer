@@ -1,12 +1,12 @@
 """Historical data for the audit -> data/audit.db (resumable; every request logged).
 
-    python -m trader audit fetch deliv     # NSE MTO delivery files 2005-2019 (2020+ is in market.db)
-    python -m trader audit fetch ban       # F&O ban lists 2006 ->
-    python -m trader audit fetch deals     # bulk + block deals 2006 -> (monthly windows)
-    python -m trader audit fetch ann       # all corporate announcements 2010 -> (weekly windows)
-    python -m trader audit fetch ca        # corporate actions (dividends, splits, bonus) 2005 ->
-    python -m trader audit fetch index     # niftyindices: Nifty 500 + Momentum 50 TRI, Nifty 500 price
-    python -m trader audit fetch lists     # current Nifty 200 and Nifty200 Momentum 30 constituents
+    python -m auditor fetch deliv     # NSE MTO delivery files 2005-2019 (2020+ is in market.db)
+    python -m auditor fetch ban       # F&O ban lists 2006 ->
+    python -m auditor fetch deals     # bulk + block deals 2006 -> (monthly windows)
+    python -m auditor fetch ann       # all corporate announcements 2010 -> (weekly windows)
+    python -m auditor fetch ca        # corporate actions (dividends, splits, bonus) 2005 ->
+    python -m auditor fetch index     # niftyindices: Nifty 500 + Momentum 50 TRI, Nifty 500 price
+    python -m auditor fetch lists     # current Nifty 200 and Nifty200 Momentum 30 constituents
 F&O OI history uses the existing `python -m trader fno fetch --start 2005-06-01` (data/fno.db).
 All sources are public, no login. ~1 request/second per host.
 """
@@ -20,8 +20,8 @@ from datetime import date, datetime, timedelta
 
 import requests
 
-from .. import ROOT, nse
-from ..collect import _weekdays
+from . import ROOT, nse
+from .nse import weekdays as _weekdays
 
 DB = ROOT / "data" / "audit.db"
 SCHEMA = """

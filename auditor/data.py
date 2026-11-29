@@ -23,8 +23,8 @@ import sqlite3
 import numpy as np
 import pandas as pd
 
-from .. import ROOT
-from ..pit import UNI, apply_symbol_changes, load_panel, load_symbol_changes
+from . import ROOT
+from .pit import UNI, apply_symbol_changes, load_panel, load_symbol_changes
 from .fetch import connect as audit_connect
 
 # --- veto and promoter-buying rules on announcement category + text (keyword rules; precision

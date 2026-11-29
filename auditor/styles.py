@@ -1,6 +1,6 @@
 """Audit round 3, Q15: two alternative styles (pre-registered by the owner).
 
-    python -m trader audit r3 q15
+    python -m auditor r3 q15
 
 Part A, "+X% before -Y%" (no portfolio): every stock in the momentum shortlist (rank <= 25; vetoes not removed - this
 is a test of the stocks, not of the portfolio) on every monthly decision date. Entry = day-1 open (next session after

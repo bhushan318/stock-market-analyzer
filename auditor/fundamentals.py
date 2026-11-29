@@ -10,8 +10,8 @@ Standalone (non-consolidated), non-cumulative quarterly results only, for one co
 A value is usable from the first decision whose 20:00 IST is at/after the filing timestamp; rows
 without a filing timestamp are given period end + 60 days (the legal deadline is 45 days, 60 for Q4).
 
-    python -m trader audit fetch fin_lists     # one list call per symbol (both APIs)
-    python -m trader audit fetch fin_details   # one file per needed filing (resumable)
+    python -m auditor fetch fin_lists     # one list call per symbol (both APIs)
+    python -m auditor fetch fin_details   # one file per needed filing (resumable)
 """
 
 import json
@@ -22,7 +22,7 @@ import time
 import numpy as np
 import pandas as pd
 
-from .. import ROOT, nse
+from . import ROOT, nse
 FIN_DB = ROOT / "data" / "fundamentals.db"  # separate from audit.db so the audit raw cache stays valid
 
 UNITS = {"lakh": 1e5, "lac": 1e5, "crore": 1e7, "million": 1e6, "thousand": 1e3}

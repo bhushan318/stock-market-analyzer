@@ -1,6 +1,6 @@
 """Audit runs -> AUDIT/results/*.csv, AUDIT/charts/*.png, AUDIT/results/summary.json.
 
-    python -m trader audit run
+    python -m auditor run
 
 Portfolios A (momentum + vetoes), B (full funnel), C (B with "never sell below buy price"),
 benchmarks (Nifty 500 TRI, Nifty500 Momentum 50 TRI - expense), 1,000 random portfolios,
@@ -14,7 +14,7 @@ import time
 import numpy as np
 import pandas as pd
 
-from .. import ROOT
+from . import ROOT
 from . import engine, signals
 from .data import decision_dates, derive, load_raw
 

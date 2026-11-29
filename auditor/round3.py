@@ -1,7 +1,7 @@
 """Audit round 3 (AUDIT/round3/): checks on the round-2 final configuration, chosen after seeing the data:
 10 positions, shortlist 25, sell when momentum rank > 40, NO price stop, vetoes, market switch 2%, monthly.
 
-    python -m trader audit r3 [robust|nostop|selection|small|q10|q11|q12|all]
+    python -m auditor r3 [robust|nostop|selection|small|q10|q11|q12|all]
 
 Periods, costs, tax, data and engine are those of rounds 1-2 (round2.PERIODS). "Below the fund" = after-tax
 CAGR lower than the Nifty500 Momentum 50 TRI - 0.5% held throughout, taxed once at redemption.
@@ -24,7 +24,7 @@ import time
 import numpy as np
 import pandas as pd
 
-from .. import ROOT
+from . import ROOT
 from .round2 import P3_, PERIODS, RES as R2RES, Study, cagr, cfg_n, random_runs, table, turnover_rank
 from .run import drawdown
 

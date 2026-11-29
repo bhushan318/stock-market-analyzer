@@ -1,6 +1,6 @@
 """Edge probability: how likely is the final configuration's true after-tax return above the Momentum 50 fund's?
 
-    python -m trader audit r3 edge          -> AUDIT/edge_probability/
+    python -m auditor r3 edge          -> AUDIT/edge_probability/
 
 Inputs: month-end values of after-tax equity curves, each period a fresh ₹1 lakh start (as in the reports).
   strategy: the engine's after-tax curve (tax paid at each financial-year end); the tax still due on liquidation at
@@ -22,7 +22,7 @@ import numpy as np
 import pandas as pd
 from statistics import NormalDist
 
-from .. import ROOT
+from . import ROOT
 from .round2 import PERIODS, cagr
 
 OUT = ROOT / "AUDIT" / "edge_probability"

@@ -5,7 +5,41 @@ It records what has been decided, on what evidence, and what is still open.
 Do not change the live or paper strategy unless a change is listed under "Decided".
 New ideas go under "Open questions" and are tested with the audit rules below.
 
-Last updated: 2026-11-29 (audit round 3 complete incl. Q9, Q10; edge probability gate 31%; paper bot live on the Pi from the 30 Nov close)
+Last updated: 2026-11-29 (**TRADING PROJECT CLOSED**: edge-probability gate 31% < 80%. Decision: monthly SIP into a Nifty 500 index fund, direct plan. See section 0.)
+
+---
+
+## 0. Final decision (2026-11-29): trading project closed
+
+**Gate result.** The edge-probability gate (AUDIT/edge_probability/RESULTS_EDGE.md) came back at **31%**, against an
+80% threshold.
+- Inputs: monthly after-tax curves of the final configuration vs the Momentum 50 fund (TRI − 0.5%), 2006-04 → 2026-11.
+- Excess +3.6 points a year, tracking error 21.5%, information ratio 0.17.
+- Stationary block bootstrap: P(excess > 0) = 76%.
+- Deflated Sharpe over the 36 configurations tried in rounds 1–3: **31%**.
+- Skeptical Bayesian update (prior N(0, 2 points)): P(excess > 0) = 61%.
+- Gate = the lower of the deflated and Bayesian numbers.
+
+**Conclusion.** There is no reliable edge over the Momentum 50 fund after tax. The momentum bot gets **no real money**.
+- It stays off: `config.yaml trading.enabled: false`, and the Pi timers are disabled.
+- The paper bot may be switched back on for observation only, with the same flag.
+- The money decision is a **monthly SIP into a Nifty 500 index fund, direct plan** (FUND_SELECTION.md). The fund choice is the owner's.
+
+**Q12 deviation.** The split entry variant met the Q12 adoption rule (it beat day-1 open in P1, P2 and P3).
+It was *not* adopted, because its margin was within the noise band: the 1-day-delay check moved the base by as much (P2 20.0 vs 20.0, P3 24.0 vs 24.2), and its average entry was 0.1% worse.
+- This is a deviation from a pre-registered rule, recorded here.
+- **Rule for the future:** a variant must beat its baseline by more than the noise band (the larger of the costs × 2, slippage × 2 and 1-day-delay changes) in *every* period. Beating by any margin is not enough.
+
+**Q13 (live execution) cancelled.** The execution module stays in the repo, dry-run only and switched off.
+- It is protected by the double live lock plus `trading.enabled: false`.
+- No static IP and no Kite Connect app are to be set up.
+
+**Reopening rule.** Only a genuinely new idea reopens the trading project, and it must go through these steps in order:
+1. Write it down and pre-register it in this file, with its adoption gate, before any test is run.
+2. Judge it with the same edge-probability gate: deflated Sharpe over all trials so far, plus the skeptical Bayesian check; the lower number must be ≥ 80%.
+3. Count every variant tried as a trial. The count starts at 36 and only goes up.
+
+Neighbours, re-tunings and re-runs of ideas already tested are not new ideas. The audited state is tagged `trading-closed-2026-11`.
 
 ---
 
@@ -139,6 +173,11 @@ Reusable parts: data download and indicator code only, after review.
 ## 8. Log
 
 Add one entry per decision or test round. Newest first.
+
+- 2026-11-29 — **Trading project closed** (section 0). Gate 31% < 80%. Decision: monthly SIP into a Nifty 500 index
+  fund. `trading.enabled: false`; Pi paper/exec timers and the listener disabled. Tag `trading-closed-2026-11`.
+  Q12 split not adopted (margin within the noise band), recorded as a deviation; future rules require beating by more
+  than the noise band. Q13 cancelled. A pre-registered reopening rule is in section 0.
 
 - 2026-11-29 — Edge probability (AUDIT/edge_probability/RESULTS_EDGE.md). **Gate number 31%**. Final configuration
   vs Momentum 50 fund after tax, monthly: excess +3.6 pts/yr, tracking error 21.5%, IR 0.17. Block bootstrap

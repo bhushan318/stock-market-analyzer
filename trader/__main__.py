@@ -220,24 +220,22 @@ def cmd_exits(cfg, args):
 
 
 def cmd_audit(cfg, args):
-    if args.job == "fetch" and args.source.startswith("fin"):
-        from .audit.fundamentals import main as fin_main
-        fin_main(cfg, args.source)
-    elif args.job == "r2":
-        from .audit.round2 import main as r2_main
-        r2_main(cfg, args.source)
-    elif args.job == "r3":
-        from .audit.round3 import main as r3_main
-        r3_main(cfg, args.source)
-    elif args.job == "fetch":
-        from .audit.fetch import main as fetch_main
-        fetch_main(cfg, args)
-    else:
-        from .audit.run import main as run_main
-        run_main(cfg, args)
+    from auditor.__main__ import run
+    run(cfg, args.job, args.source, args)
+
+
+TRADING_OFF = ("Trading is disabled (config.yaml trading.enabled: false; project closed 2026-11-29, see DECISIONS.md). "
+               "Nothing was run.")
+
+
+def trading_enabled(cfg):
+    return bool((cfg.get("trading") or {}).get("enabled", False))
 
 
 def cmd_exec(cfg, args):
+    if args.job in ("run", "listen", "kite-check") and not trading_enabled(cfg):
+        print(TRADING_OFF)
+        return
     from .execution import main as exec_main
     exec_main(cfg, args)
 
@@ -303,6 +301,9 @@ def cmd_history(cfg, args):
 
 
 def cmd_paper(cfg, args):
+    if args.job in ("run", "init") and not trading_enabled(cfg):
+        print(TRADING_OFF)
+        return
     from .paper_live import main as paper_main
     paper_main(cfg, args)
 

@@ -478,7 +478,7 @@ class Executor:
 
     def sync(self, today):
         """Pull order status, apply new fills to the book, schedule retries for the remaining quantity."""
-        from .audit.engine import costs_dict
+        from auditor.engine import costs_dict
         from .costs import buy_charges, sell_charges
         rows = self.con.execute("SELECT tag, plan_id, item, symbol, side, qty, filled_qty, applied_qty, attempt, trade_day, "
                                 "broker_id FROM orders WHERE status='placed'").fetchall()
@@ -641,7 +641,7 @@ class Executor:
 
 def planned_trades(ctx, over, book, decision):
     """One-session run of the audit engine from the real book -> (sells {symbol: reason}, buys [symbol, best first])."""
-    from .audit import engine, signals
+    from auditor import engine, signals
     a = copy.deepcopy(ctx.a)
     a.update(over)
     dec, S = ctx.S("monthly")
@@ -746,7 +746,7 @@ def daily(cfg, today=None, notify=None, ctx=None, broker=None, db=None):
         if k is None or j is None:
             return None
         return float(raw["O"][k, j]), float(raw["H"][k, j]), float(raw["L"][k, j])
-    from .audit.engine import costs_dict
+    from auditor.engine import costs_dict
     live = live_unlocked(cfg)
     if broker is None:
         broker = KiteBroker(cfg) if live else DryRunBroker(con, ec["capital"], bars, costs_dict(cfg["audit"]))

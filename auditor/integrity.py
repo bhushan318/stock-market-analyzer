@@ -1,6 +1,6 @@
 """Integrity tests 1-4, 6, 7 on the real data (5 = synthetic, tests/test_audit_engine.py).
 
-    python -m trader audit run integrity     -> AUDIT/01_integrity_tests.md
+    python -m auditor run integrity     -> AUDIT/01_integrity_tests.md
 Each check returns (passed: bool, text). Tests run on the same cached raw data the backtest uses.
 """
 
@@ -10,7 +10,7 @@ import sys
 import numpy as np
 import pandas as pd
 
-from .. import ROOT
+from . import ROOT
 from . import signals
 from .data import decision_dates, derive, load_raw
 

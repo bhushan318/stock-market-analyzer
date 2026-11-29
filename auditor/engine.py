@@ -40,7 +40,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from ..costs import buy_charges, sell_charges
+from .costs import buy_charges, sell_charges
 
 
 def costs_dict(a):

@@ -62,7 +62,7 @@ def refresh_inputs(cfg, today=None):
     market switch) with the same requests/parsers as `audit fetch`. Windows touching the last 6 days are
     fetched again on every run (a window fetched before its items were published is incomplete).
     Returns a list of problems (empty = all fine)."""
-    from .audit import fetch
+    from auditor import fetch
     pc = cfg["paper"]
     today = today or date.today()
     anc, ianc = date.fromisoformat(pc["inputs_anchor"]), date.fromisoformat(pc["index_anchor"])
@@ -87,8 +87,8 @@ def refresh_inputs(cfg, today=None):
 
 def build_ctx(cfg, asof=None, raw=None):
     """Audit context from the recent window (the live path). asof: use data up to this date only."""
-    from .audit.data import derive, load_raw
-    from .audit.run import Ctx
+    from auditor.data import derive, load_raw
+    from auditor.run import Ctx
     raw = raw or load_raw(cfg, start=cfg["paper"]["history_start"], use_cache=False)
     return Ctx(cfg, X=derive(cfg, raw, asof)), raw
 
@@ -103,7 +103,7 @@ def month_final(last_session, today):
 def replay(ctx, over, start, today, provisional=False):
     """Run the book from its start through the latest session with audit.engine. provisional=True also treats the
     latest session as a decision day (heads-up on what the month-end orders would be)."""
-    from .audit import engine, signals
+    from auditor import engine, signals
     a = copy.deepcopy(ctx.a)
     a.update(over)
     cal = ctx.cal
@@ -311,8 +311,8 @@ def status(cfg, db=None):
 def parity(cfg, db=None, ctx=None, out=None):
     """Re-run the backtest (audit round-2 runner R2.run, full-history inputs when history.db is present) from each
     book's start and compare every stored paper decision: sells, buys (in order) and the top-40 ranking."""
-    from .audit.round2 import R2
-    from .audit.run import Ctx
+    from auditor.round2 import R2
+    from auditor.run import Ctx
     con = connect(cfg, db)
     if ctx is None:
         ctx = Ctx(cfg) if (ROOT / "data" / "history.db").exists() else build_ctx(cfg)[0]
@@ -346,7 +346,7 @@ def simulate(cfg, start, db, out=None):
     """PC check of the live path: the books start at `start`; for every later month-end the live code runs as the
     Pi would on the next session's evening (recent-window inputs, data cut at that session), then `parity`
     compares those decisions with the full-history backtest re-run."""
-    from .audit.data import decision_dates
+    from auditor.data import decision_dates
     if db.exists():
         db.unlink()
     c2 = copy.deepcopy(cfg)

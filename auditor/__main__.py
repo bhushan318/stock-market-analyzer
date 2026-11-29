@@ -1,0 +1,36 @@
+"""python -m auditor <job> [source]  (same jobs as the old `python -m trader audit`)."""
+
+import argparse
+
+from . import load_config
+
+
+def run(cfg, job, source="all", args=None):
+    args = args or argparse.Namespace(job=job, source=source)
+    if job == "fetch" and source.startswith("fin"):
+        from .fundamentals import main
+        return main(cfg, source)
+    if job == "r2":
+        from .round2 import main
+        return main(cfg, source)
+    if job == "r3":
+        from .round3 import main
+        return main(cfg, source)
+    if job == "fetch":
+        from .fetch import main
+        return main(cfg, args)
+    from .run import main
+    return main(cfg, args)
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="python -m auditor")
+    ap.add_argument("--config", default=None)
+    ap.add_argument("job", choices=["fetch", "run", "r2", "r3"])
+    ap.add_argument("source", nargs="?", default="all")
+    a = ap.parse_args()
+    run(load_config(a.config), a.job, a.source, a)
+
+
+if __name__ == "__main__":
+    main()
