@@ -26,5 +26,17 @@
   "hold rank 30 (P2)",
   "hold rank 50 (P2)",
   "positions 12 (P3)"
- ]
+ ],
+ "q11": {
+  "b": {
+   "xirr_within_1pt_all_periods": false,
+   "p1_dd_cut_points": 31.086818407714222,
+   "adopted": false
+  },
+  "c": {
+   "xirr_within_1pt_all_periods": true,
+   "p1_dd_cut_points": 6.582336634582619,
+   "adopted": false
+  }
+ }
 }

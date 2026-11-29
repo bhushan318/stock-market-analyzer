@@ -1,7 +1,7 @@
 """Audit round 3 (AUDIT/round3/): checks on the round-2 final configuration, chosen after seeing the data:
 10 positions, shortlist 25, sell when momentum rank > 40, NO price stop, vetoes, market switch 2%, monthly.
 
-    python -m trader audit r3 [robust|nostop|selection|small|q10|all]
+    python -m trader audit r3 [robust|nostop|selection|small|q10|q11|all]
 
 Periods, costs, tax, data and engine are those of rounds 1-2 (round2.PERIODS). "Below the fund" = after-tax
 CAGR lower than the Nifty500 Momentum 50 TRI - 0.5% held throughout, taxed once at redemption.
@@ -290,6 +290,11 @@ class R3:
         from .ml import run_q10
         run_q10(self, use_fund=True)
 
+    def q11(self):
+        from .sip import run_q11
+        print("Q11 SIP with/without the 200-day switch ...", flush=True)
+        run_q11(self)
+
     def q10nofund(self):  # development run while the Q9 filing download is incomplete
         from .ml import run_q10
         run_q10(self, use_fund=False)
@@ -297,7 +302,7 @@ class R3:
 
 def main(cfg, job="all"):
     st = R3(cfg)
-    jobs = ["robust", "nostop", "selection", "small", "q10"] if job == "all" else job.split(",")
+    jobs = ["robust", "nostop", "selection", "small", "q10", "q11"] if job == "all" else job.split(",")
     for j in jobs:
         t0 = time.time()
         getattr(st, j)()
