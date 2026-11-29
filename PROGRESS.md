@@ -580,6 +580,20 @@ Timer unchanged (trader-paper.timer 20:30 IST); refresh the service file (new de
 After 2026-12-01: `paper parity` on the Pi, or copy data/paper_live.db + the DB snapshot to the PC and run
 `python -m trader paper parity` there (full-history backtest) to confirm the first rebalance.
 
+### Execution module (2026-11-29): DRY-RUN only, `trader/execution.py`, guide **docs/EXECUTION.md**
+Kite Connect Personal (free; orders/holdings/funds only - nothing uses Kite market data). Daily 21:00 run: fills ->
+reconciliation (mismatch halts) -> month-end plan from the same engine as the paper book, started from the bot's real
+holdings -> Telegram summary + /approve -> placement (dry-run: logged, filled against the next bhavcopy) -> retries
+-> exec-vs-paper comparison (data/exec_vs_paper.csv) -> heartbeat. Listener service: /approve /reject /stop /resume
+/status /login. Real orders need exec.mode: live AND .env EXEC_LIVE=I_ACCEPT_REAL_ORDERS (owner only). Tested with a
+mocked Kite (10 tests) and end-to-end on the Aug-2026 month-end: same 10 stocks as the paper book, qty 1-4 shares
+smaller (limit +0.5% sizing). Static IP (required for API orders since 2026-04-01): home line qualifies only with a
+fixed public IP from the ISP; otherwise own cloud VM with a fixed IP; nothing set up (options in docs/EXECUTION.md).
+**On the Pi (dry-run, no Kite account needed):** after the paper steps above,
+`cp deploy/trader-exec.service deploy/trader-exec.timer deploy/trader-exec-listen.service ~/.config/systemd/user/ &&
+systemctl --user daemon-reload && systemctl --user enable --now trader-exec.timer trader-exec-listen.service`.
+Approve the month-end dry-run plans in Telegram (an unapproved plan expires; the comparison still logs it).
+
 ## Phase 1: data collectors (done, tested on live NSE data 2026-11-25)
 
 `python -m trader collect daily|news|backfill|status` → `data/market.db` (SQLite):

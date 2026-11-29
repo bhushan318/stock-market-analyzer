@@ -23,6 +23,8 @@ Round-3 options:
                  first window day with D["DIP"] true, else day-5 open) | "limit" (limit a["limit_pct"] below the
                  decision close, filled at min(open, limit) when D["L"] reaches it, else day-5 close) | "split"
                  (half "open", half "limit"; one position). Window = 5 sessions from the day after the decision.
+  init           start from a given book instead of cash (trader/execution.py plans the live account's orders with
+                 a one-session run of this engine)
   emit_pending   also run the close-of-day exits and the decision on the LAST session and return the
                  resulting orders as r["pending_sells"] {j: reason} / r["pending_buys"] [j, ...] (live paper)
 Charges: costs.buy_charges / sell_charges (STT, stamp, exchange, SEBI, GST, DP).
@@ -102,7 +104,7 @@ class TaxBook:
 
 
 def run(D, i0, i1, plan, decide_days, a, tax_on=True, stop_pct=None, no_loss_exit=False, log_trades=True, track=False,
-        emit_pending=False):
+        emit_pending=False, init=None):
     """D: dict of numpy arrays O, C, M, DIV, LOCK_UP, LOCK_DN, EXIT_VETO (T x N) and cal.
     plan(i, held: dict j -> position) -> (set of j to sell, list of j to buy in order, best first).
     no_loss_exit (portfolio C): plan's rank-based sells and the stop are skipped unless the sale is
@@ -113,6 +115,8 @@ def run(D, i0, i1, plan, decide_days, a, tax_on=True, stop_pct=None, no_loss_exi
     t = a["tax"]
     tb = TaxBook(t["stcg"], t["ltcg"], t["ltcg_exempt"], t["carry_years"], t["dividend"], t.get("cess", 0.0))
     cash, pos = float(a["capital"]), {}
+    if init is not None:   # live execution: start from the real book ({"cash": .., "pos": {j: position dict}})
+        cash, pos = float(init["cash"]), {j: dict(p) for j, p in init["pos"].items()}
     eq, cash_share, trades, log, tracks, maxw = [], [], [], [], [], []
     sell_q, buy_q, trim_q = {}, [], {}   # j -> (due index, reason); [(due, j, info)]; j -> (due, fraction)
     trim_cap, atr_mult = a.get("trim_cap"), a.get("atr_mult")

@@ -139,6 +139,14 @@ Reusable parts: data download and indicator code only, after review.
 
 Add one entry per decision or test round. Newest first.
 
+- 2026-11-29 — Execution module built (trader/execution.py), DRY-RUN only: Kite Personal API, limit CNC orders
+  (close ±0.5%), ≤ 12 orders/day, ≤ ₹15,000/order, buys ≤ cash, idempotent tags, retries, daily reconciliation
+  (mismatch halts), Telegram approval and /stop, heartbeat. Live mode locked (config + .env phrase). Static IP not
+  set up; options in docs/EXECUTION.md. Runs in dry-run each month-end next to the paper book.
+- 2026-11-29 — Round 3 Q11 (SIP + 200-day switch): keep the plain SIP. Full switch costs 5–6.5 pts/yr in P2/P3;
+  pause-only cuts the P1 drawdown by only 7 pts (rule needs 15). Q12 (entry timing): none adopted; the half-limit
+  split passes the Q12 rule but fails the 1-day-delay check and does not improve the average entry price.
+
 - 2026-11-29 — Audit round 3 (part 1). Final config robust to costs ×2 (15.5/19.9/22.3%), slippage ×2, 1-day delay;
   99th–100th percentile vs 1,000 random portfolios with the same exit. Hold rank 30/50 below the fund in P2. Round-2
   selection re-run on P1+P2 picks the same rule by 0.006 pts (runner-up: 16.2% in P3). No-stop risk: 2 positions

@@ -237,6 +237,11 @@ def cmd_audit(cfg, args):
         run_main(cfg, args)
 
 
+def cmd_exec(cfg, args):
+    from .execution import main as exec_main
+    exec_main(cfg, args)
+
+
 def cmd_capital(cfg, args):
     from .capital_study import run_capital
     run_capital(cfg)
@@ -333,6 +338,8 @@ def main():
     a = sub.add_parser("audit", help="independent audit of the monthly momentum+evidence strategy")
     a.add_argument("job", choices=["fetch", "run", "r2", "r3"])
     a.add_argument("source", nargs="?", default="all")
+    ex = sub.add_parser("exec", help="live execution via Kite (DRY-RUN unless explicitly unlocked): run / listen / status / kite-check")
+    ex.add_argument("job", choices=["run", "listen", "status", "kite-check"])
     sub.add_parser("capital", help="Rs 25k vs 1 lakh vs 50k/month SIP, multi-strategy pools")
     sub.add_parser("strategies", help="popular swing strategies on one engine, 2006-2026").add_argument(
         "--stage", type=int, default=1, help="1 = each strategy alone, 2 = combinations")
@@ -372,7 +379,7 @@ def main():
     if args.cmd == "picks" and args.cash is None:
         args.cash = cfg["capital"]
     {"evaluate": cmd_evaluate, "backtest": cmd_backtest, "picks": cmd_picks,
-     "ideas": cmd_ideas, "etf": cmd_etf, "mixed": cmd_mixed, "universe": cmd_universe, "momentum": cmd_momentum, "momentum-pit": cmd_momentum_pit, "delivery": cmd_delivery, "combo": cmd_combo, "robust": cmd_robust, "levers": cmd_levers, "collect": cmd_collect, "paper": cmd_paper, "exits": cmd_exits, "history": cmd_history, "longrun": cmd_longrun, "protect": cmd_protect, "news": cmd_news, "winners": cmd_winners, "winners-exits": cmd_winners_exits, "winners-hold": cmd_winners_hold, "stagger": cmd_stagger, "overnight": cmd_overnight, "fno": cmd_fno, "strategies": cmd_strategies, "capital": cmd_capital, "audit": cmd_audit}[args.cmd](cfg, args)
+     "ideas": cmd_ideas, "etf": cmd_etf, "mixed": cmd_mixed, "universe": cmd_universe, "momentum": cmd_momentum, "momentum-pit": cmd_momentum_pit, "delivery": cmd_delivery, "combo": cmd_combo, "robust": cmd_robust, "levers": cmd_levers, "collect": cmd_collect, "paper": cmd_paper, "exits": cmd_exits, "history": cmd_history, "longrun": cmd_longrun, "protect": cmd_protect, "news": cmd_news, "winners": cmd_winners, "winners-exits": cmd_winners_exits, "winners-hold": cmd_winners_hold, "stagger": cmd_stagger, "overnight": cmd_overnight, "fno": cmd_fno, "strategies": cmd_strategies, "capital": cmd_capital, "audit": cmd_audit, "exec": cmd_exec}[args.cmd](cfg, args)
 
 
 if __name__ == "__main__":

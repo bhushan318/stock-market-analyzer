@@ -119,6 +119,22 @@ paper:                         # paper trading of the audit final configuration 
     shadow_5_stop15: {slots: 5, shortlist: 25, hold_rank: 40, stop_pct: 0.15}  # round-1 base A
     shadow_10_stop15: {slots: 10, shortlist: 25, hold_rank: 40, stop_pct: 0.15}
 
+exec:                          # live execution (trader/execution.py). DRY-RUN: real orders need mode: live AND
+  mode: dry_run                #   .env EXEC_LIVE=I_ACCEPT_REAL_ORDERS (owner only; never set without an explicit decision)
+  db: data/exec.db
+  book: final                  # paper book whose rules are executed (paper.books)
+  capital: 100000              # the bot's book; reconciled against the broker daily
+  start: "2026-11-30"          # first month-end handled
+  buy_limit_above_close: 0.005 # buy limit = previous close x 1.005 (rounded down to the tick)
+  sell_limit_below_close: 0.005
+  tick: 0.05                   # NSE tick size; check Zerodha's current price-band ticks before going live
+  max_orders_per_day: 12
+  max_order_value: 15000       # Rs per order
+  max_buy_retry_days: 5        # unfilled buys are retried for at most 5 trading days (sells until filled)
+  dedicated_account: true      # true: every holding and the cash must match the book; false: only the bot's symbols
+  cash_tolerance: 500          # Rs
+  heartbeat: true              # daily Telegram message
+
 audit:                       # independent audit of the monthly momentum + evidence strategy (AUDIT/)
   capital: 100000
   slots: 5
