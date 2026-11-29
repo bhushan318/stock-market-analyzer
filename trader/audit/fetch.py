@@ -35,6 +35,8 @@ CREATE TABLE IF NOT EXISTS corp_actions (symbol TEXT, ex_date TEXT, subject TEXT
     PRIMARY KEY (symbol, ex_date, subject));
 CREATE TABLE IF NOT EXISTS index_hist (name TEXT, date TEXT, close REAL, tri REAL, PRIMARY KEY (name, date));
 CREATE TABLE IF NOT EXISTS lists (list TEXT, symbol TEXT, industry TEXT, fetched TEXT, PRIMARY KEY (list, symbol));
+CREATE TABLE IF NOT EXISTS index_ohlc (name TEXT, date TEXT, open REAL, high REAL, low REAL, close REAL, PRIMARY KEY (name, date));
+CREATE TABLE IF NOT EXISTS global_hist (ticker TEXT, date TEXT, open REAL, close REAL, PRIMARY KEY (ticker, date));
 CREATE TABLE IF NOT EXISTS fetch_log (source TEXT, ref TEXT, status TEXT, rows INTEGER, at TEXT, PRIMARY KEY (source, ref));
 """
 
@@ -246,6 +248,61 @@ def fetch_index(start=date(2005, 1, 1), end=None):
         print(f"  index {name} {kind} done", flush=True)
 
 
+def fetch_index_ohlc(name="NIFTY 500", start=date(2005, 1, 1), end=None):
+    """Daily open/high/low/close of an NSE index (niftyindices price history) -> index_ohlc (round 3, Q12)."""
+    end = end or date.today()
+    con, s = connect(), _nifty_session()
+    done = _done(con, "index_ohlc")
+    for a, b in _windows(start, end, 360):
+        ref = f"{name}|{a}"
+        if ref in done and b < end - timedelta(days=6):
+            continue
+        j = "{'name':'%s','startDate':'%s','endDate':'%s','indexName':'%s'}" % (name, a.strftime("%d-%b-%Y"), b.strftime("%d-%b-%Y"), name)
+        for t in range(3):
+            try:
+                r = s.post(f"{NIFTY}/BackPage/getHistoricaldatatabletoString", data=json.dumps({"cinfo": j}),
+                           headers={"Content-Type": "application/json; charset=utf-8"}, timeout=40)
+                rows = json.loads(r.text)
+                break
+            except Exception:  # noqa: BLE001
+                time.sleep(3 * (t + 1))
+        else:
+            _log(con, "index_ohlc", ref, "error")
+            continue
+        out = []
+        for x in rows:
+            dt = datetime.strptime(x["HistoricalDate"].strip(), "%d %b %Y").date().isoformat()
+            f = lambda k: float(x[k]) if str(x.get(k, "")).replace(".", "", 1).replace("-", "", 1).isdigit() else None  # noqa: E731
+            out.append((name, dt, f("OPEN"), f("HIGH"), f("LOW"), f("CLOSE")))
+        con.executemany("INSERT OR REPLACE INTO index_ohlc VALUES (?,?,?,?,?,?)", out)
+        con.commit()
+        _log(con, "index_ohlc", ref, "ok", len(out))
+        time.sleep(1.0)
+    print(f"  index_ohlc {name} done", flush=True)
+
+
+def fetch_global(tickers=("^GSPC", "^N225"), start="2005-01-01"):
+    """Yahoo daily open/close of global indices -> global_hist (round 3, Q12). Free, no login."""
+    import yfinance as yf
+    con = connect()
+    for tk in tickers:
+        for t in range(3):
+            try:
+                df = yf.download(tk, start=start, progress=False, auto_adjust=False, threads=False)
+                break
+            except Exception:  # noqa: BLE001
+                time.sleep(5 * (t + 1))
+        else:
+            print(f"  {tk} FAILED", flush=True)
+            continue
+        if hasattr(df.columns, "levels"):
+            df.columns = df.columns.get_level_values(0)
+        rows = [(tk, d.date().isoformat(), float(o), float(c)) for d, o, c in zip(df.index, df["Open"], df["Close"]) if c == c]
+        con.executemany("INSERT OR REPLACE INTO global_hist VALUES (?,?,?,?)", rows)
+        con.commit()
+        print(f"  {tk}: {len(rows)} days {rows[0][1]} .. {rows[-1][1]}", flush=True)
+
+
 def fetch_lists():
     con, s = connect(), _nifty_session()
     now = datetime.now().isoformat(timespec="seconds")
@@ -289,3 +346,7 @@ def main(cfg, args):
         fetch_index()
     elif src == "lists":
         fetch_lists()
+    elif src == "index_ohlc":
+        fetch_index_ohlc()
+    elif src == "global":
+        fetch_global()

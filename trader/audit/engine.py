@@ -19,6 +19,10 @@ Round-2 options (all off by default, so round-1 runs are unchanged):
 Round-3 options:
   D["SLIP_MULT"] (T x N) slippage multiplier read on the signal day (i - 1) when a position is bought; the
                  position keeps that slippage for its sale and the end-of-test liquidation
+  a["entry"]     buy timing (round 3, Q12): "open" (default: day-1 open, retried while blocked) | "dip" (open of the
+                 first window day with D["DIP"] true, else day-5 open) | "limit" (limit a["limit_pct"] below the
+                 decision close, filled at min(open, limit) when D["L"] reaches it, else day-5 close) | "split"
+                 (half "open", half "limit"; one position). Window = 5 sessions from the day after the decision.
   emit_pending   also run the close-of-day exits and the decision on the LAST session and return the
                  resulting orders as r["pending_sells"] {j: reason} / r["pending_buys"] [j, ...] (live paper)
 Charges: costs.buy_charges / sell_charges (STT, stamp, exchange, SEBI, GST, DP).
@@ -110,11 +114,13 @@ def run(D, i0, i1, plan, decide_days, a, tax_on=True, stop_pct=None, no_loss_exi
     tb = TaxBook(t["stcg"], t["ltcg"], t["ltcg_exempt"], t["carry_years"], t["dividend"], t.get("cess", 0.0))
     cash, pos = float(a["capital"]), {}
     eq, cash_share, trades, log, tracks, maxw = [], [], [], [], [], []
-    sell_q, buy_q, trim_q = {}, [], {}   # j -> (due index, reason); [(due, j)]; j -> (due, fraction)
+    sell_q, buy_q, trim_q = {}, [], {}   # j -> (due index, reason); [(due, j, info)]; j -> (due, fraction)
     trim_cap, atr_mult = a.get("trim_cap"), a.get("atr_mult")
     ATR, EXIT_X, SLIPM = D.get("ATR"), D.get("EXIT_X"), D.get("SLIP_MULT")
     n_trims = 0
     decisions = []   # (decision index, rank sells, buy orders best first, held before the decision)
+    fills = []       # (decision index, j, fill index, adjusted fill price, fraction of a slot, order kind, day-5 fallback)
+    entry, limit_pct = a.get("entry", "open"), a.get("limit_pct", 0.015)
     tot_ch = tot_tax = tot_div = 0.0
     decide = set(decide_days)
     next_dec = {d: min([x for x in decide_days if x > d], default=i1) for d in decide_days}
@@ -216,22 +222,39 @@ def run(D, i0, i1, plan, decide_days, a, tax_on=True, stop_pct=None, no_loss_exi
                 continue
             do_trim(i, j, frac)
             trim_q.pop(j)
-        # 3. buys
+        # 3. buys (order = (due, j, info); info["kind"]: open | dip | limit, see a["entry"])
         prev_eq = eq[-1] if eq else cash
-        live = [(d_, j) for d_, j in buy_q if d_ <= i]
+        live = [x for x in buy_q if x[0] <= i]
         keep = []
-        for k, (d_, j) in enumerate(live):
+        for k, (d_, j, info) in enumerate(live):
             left = len(live) - k
-            if j in pos or len(pos) >= n:
+            add, frac, kind = info.get("add", False), info.get("frac", 1.0), info.get("kind", "open")
+            last = info.get("last", i)
+            if (j in pos and not add) or (j not in pos and len(pos) >= n):
                 continue
             if np.isnan(O[i, j]) or D["LOCK_UP"][i, j]:
                 log.append((i, j, "buy_retry", "no open" if np.isnan(O[i, j]) else "upper circuit"))
-                keep.append((i + 1, j))
+                keep.append((i + 1, j, info if i < last else {**info, "kind": "open"}))
                 continue
             slip_j = slip * (SLIPM[i - 1, j] if SLIPM is not None else 1.0)
-            px = O[i, j] * (1 + slip_j)
+            if kind == "dip" and i < last and not D["DIP"][i]:
+                keep.append((i + 1, j, info))
+                continue
+            fallback = kind == "dip" and i >= last and not D["DIP"][i]
+            if kind == "limit":
+                lim = info["limit"]
+                if D["L"][i, j] <= lim:
+                    px = min(O[i, j], lim)          # limit fill: no slippage
+                elif i >= last:
+                    px = C[i, j] * (1 + slip_j)     # not filled in the window: buy at day-5 close
+                    fallback = True
+                else:
+                    keep.append((i + 1, j, info))
+                    continue
+            else:
+                px = O[i, j] * (1 + slip_j)
             px_raw = px / M[i, j]
-            budget = min(prev_eq / n, cash / left)
+            budget = min(prev_eq / n * frac, cash / left)
             sh_raw = math.floor(budget / (px_raw * 1.0013))
             while sh_raw > 0 and sh_raw * px_raw + buy_charges(sh_raw * px_raw, costs) > cash:
                 sh_raw -= 1
@@ -242,6 +265,18 @@ def run(D, i0, i1, plan, decide_days, a, tax_on=True, stop_pct=None, no_loss_exi
             ch = buy_charges(val, costs)
             cash -= val + ch
             tot_ch += ch
+            fills.append((info.get("dec", i - 1), j, i, px, frac, kind, fallback))
+            if j in pos:   # second half of a split order: one position, weighted price, first buy date kept
+                p = pos[j]
+                sh_new = sh_raw / M[i, j]
+                p["px"] = (p["px"] * p["sh"] + px * sh_new) / (p["sh"] + sh_new)
+                p["px_raw"] = (p["px_raw"] * p["sh_raw"] + px_raw * sh_raw) / (p["sh_raw"] + sh_raw)
+                p["sh"] += sh_new
+                p["sh_raw"] += sh_raw
+                p["cost"] += val + ch
+                p["ch"] += ch
+                p["buy_stt"] += val * costs["stt"]
+                continue
             pos[j] = {"sh": sh_raw / M[i, j], "sh_raw": sh_raw, "px": px, "px_raw": px_raw, "cost": val + ch,
                       "ch": ch, "buy_stt": val * costs["stt"], "bi": i, "slip": slip_j}
             if atr_mult and ATR is not None:
@@ -312,7 +347,16 @@ def run(D, i0, i1, plan, decide_days, a, tax_on=True, stop_pct=None, no_loss_exi
                     break
                 if j in pos:
                     continue
-                buy_q.append((due, j))
+                if entry == "open":
+                    buy_q.append((due, j, {"kind": "open", "dec": i}))
+                elif entry == "dip":
+                    buy_q.append((due, j, {"kind": "dip", "last": due + 4, "dec": i}))
+                elif entry == "limit":
+                    buy_q.append((due, j, {"kind": "limit", "last": due + 4, "limit": C[i, j] * (1 - limit_pct), "dec": i}))
+                else:  # split: half at the day-1 open, half by the limit rule
+                    buy_q.append((due, j, {"kind": "open", "frac": 0.5, "add": True, "dec": i}))
+                    buy_q.append((due, j, {"kind": "limit", "last": due + 4, "limit": C[i, j] * (1 - limit_pct),
+                                           "frac": 0.5, "add": True, "dec": i}))
                 d_buys.append(j)
                 free -= 1
             decisions.append((i, sorted(d_sells), d_buys, sorted(pos)))
@@ -342,4 +386,4 @@ def run(D, i0, i1, plan, decide_days, a, tax_on=True, stop_pct=None, no_loss_exi
             "liq_after_tax": liq - final_tax, "final_tax": final_tax, "open": {j: dict(p) for j, p in pos.items()}, "tracks": tracks,
             "open_pnl": open_pnl, "n_trims": n_trims, "decisions": decisions,
             "pending_sells": {j: r_ for j, (_d, r_) in sell_q.items() if j in pos} if emit_pending else {},
-            "pending_buys": [j for d_, j in buy_q if d_ >= i1] if emit_pending else [], "max_weight": max(maxw) if maxw else 0.0, "max_weight_end": maxw[-1] if maxw else 0.0}
+            "pending_buys": list(dict.fromkeys(x[1] for x in buy_q if x[0] >= i1)) if emit_pending else [], "fills": fills, "max_weight": max(maxw) if maxw else 0.0, "max_weight_end": maxw[-1] if maxw else 0.0}

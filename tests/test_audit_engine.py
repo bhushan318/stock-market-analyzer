@@ -203,3 +203,32 @@ def test_emit_pending_and_decision_log():
     assert r["decisions"][1][0] == 20 and r["decisions"][1][1] == [1, 2]
     r2 = run(D, 0, 21, plan, [10, 20], dict(A, slots=2), tax_on=False)
     assert r2["pending_sells"] == {} and len(r2["decisions"]) == 1  # a backtest never decides on its last session
+
+
+def test_entry_timing_dip_limit_split():
+    D = _data()
+    D["C"][:, 1] = 100.0
+    D["O"][:, 1] = 100.0
+    D["L"] = D["C"].copy()
+    D["DIP"] = np.zeros(len(D["cal"]), bool)
+
+    def plan(i, held):
+        return (set(), [1]) if i == 10 else (set(), [])
+    # dip: no dip day -> day-5 open (decision 10 -> window 11..15)
+    r = run(D, 0, 40, plan, [10], dict(A, entry="dip"), tax_on=False)
+    assert r["open"][1]["bi"] == 15 and r["fills"][0][6]
+    D["DIP"][13] = True
+    r = run(D, 0, 40, plan, [10], dict(A, entry="dip"), tax_on=False)
+    assert r["open"][1]["bi"] == 13 and not r["fills"][0][6]
+    # limit 1.5% below the decision close (98.5): low reaches 98 on day 12 -> filled at 98.5, no slippage
+    D["L"][12, 1] = 98.0
+    r = run(D, 0, 40, plan, [10], dict(A, entry="limit"), tax_on=False)
+    assert r["open"][1]["bi"] == 12 and math.isclose(r["open"][1]["px"], 98.5)
+    # never reached -> day-5 close with slippage
+    D["L"][12, 1] = 100.0
+    r = run(D, 0, 40, plan, [10], dict(A, entry="limit"), tax_on=False)
+    assert r["open"][1]["bi"] == 15 and math.isclose(r["open"][1]["px"], 100 * (1 + A["slippage"])) and r["fills"][0][6]
+    # split: half at day-1 open, half at day-5 close -> one position, about one slot in total
+    r = run(D, 0, 40, plan, [10], dict(A, entry="split"), tax_on=False)
+    assert list(r["open"]) == [1] and len(r["fills"]) == 2 and r["open"][1]["bi"] == 11
+    assert 0.95 * 20000 < r["open"][1]["cost"] <= 20000 * 1.01

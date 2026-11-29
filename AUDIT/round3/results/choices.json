@@ -38,5 +38,15 @@
    "p1_dd_cut_points": 6.582336634582619,
    "adopted": false
   }
+ },
+ "q12_adopt::dip": false,
+ "q12_adopt::limit": false,
+ "q12_adopt::split": true,
+ "q12_final_decision": {
+  "split_passes_q12_rule": true,
+  "decisions_rule4_delay_check": "fails (P2 20.0 vs 20.0, P3 24.0 vs 24.2, full 19.5 vs 19.8)",
+  "avg_entry_vs_base_pct": "+0.07 to +0.20 (not better)",
+  "marginal_limit_touches": 0.124,
+  "adopted": false
  }
 }
