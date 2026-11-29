@@ -7,6 +7,7 @@ See DECISIONS.md, section 0. The audited state is tagged `trading-closed-2026-11
 | Part | Files | Status |
 |---|---|---|
 | **`sipwatch/` – SIP tracker (Pi)** | `sipwatch/`, `deploy/sipwatch-*`, `FUND_SELECTION.md` | **Active.** NAV/TRI tracking, alerts, weekly summary, tax-harvest plan. See `sipwatch/README.md`. |
+| Research for the SIP | `FUND_SELECTION.md`, `AUDIT/fund_research/`, `AUDIT/index_comparison/` | Nifty 500 funds compared with sources; Nifty 500 vs 29 other indices (`python -m auditor indices`). |
 | **`auditor/` – strategy tester** | `auditor/`, `AUDIT/` | Kept and reusable: point-in-time data, engine with Indian costs and taxes, robustness, random portfolios, edge-probability gate. See `auditor/README.md` and `AUDIT/PRODUCT_NOTES.md`. |
 | `trader/` – trading bot and research | `trader/`, `config.yaml` | **Off** (`trading.enabled: false`). Paper bot and dry-run execution are kept, not scheduled. NSE data collectors still run on the Pi. |
 | Legacy Streamlit app | `app.py`, `StockPrediction.py`, `nifty_50_analyzer.py` | Old version, kept for reference only. |

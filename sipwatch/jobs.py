@@ -100,6 +100,19 @@ def daily(cfg, con, now=None, send=S.telegram, fetch=True):
         found += A.fund_facts_changes(code, seen, new)
         if new:
             store.set_facts_seen(con, code, new)
+    ids = {int(k): v for k, v in (cfg.get("amfi_mf_ids") or {}).items()}
+    if fetch and (today.weekday() == 0 or not store.job_last_ok(con, "ter")):      # TER: Mondays (and the first run)
+        try:
+            for code in [c for c in (cfg["fund"], cfg["runner_up"]) if c and c in ids]:
+                t = S.amfi_ter(ids[code], f"{today:%m-%Y}", store.scheme_name(con, code) or "")
+                if t:
+                    old = store.facts_seen(con, -code)
+                    found += A.fund_facts_changes(code, old, {**t, "as_of": t["date"]})
+                    store.set_facts_seen(con, -code, {**t, "as_of": t["date"]})
+            store.job_ok(con, "ter")
+        except Exception as e:  # noqa: BLE001
+            store.job_error(con, "ter", str(e))
+            found += A.fetch_failed("AMFI TER", str(e)[:200])
     if cfg["fund"] and cfg["runner_up"]:
         tri = store.tri_series(con, cfg["index"] + " TRI")
         a, b = store.nav_series(con, cfg["fund"]), store.nav_series(con, cfg["runner_up"])

@@ -174,6 +174,16 @@ Reusable parts: data download and indicator code only, after review.
 
 Add one entry per decision or test round. Newest first.
 
+- 2026-11-29 — SIP tooling and research.
+  - `sipwatch/` is live on the Pi: daily heartbeat, Saturday summary, disk check every 15 minutes.
+    It never sends a market-driven sell, exit or pause message; a guard and tests enforce this.
+  - FUND_SELECTION.md: 7 index funds + 2 ETFs, numbers sourced from AMFI and the AMCs.
+    - Two candidates for the owner: Motilal Oswal (3-year record, best tracking difference, ₹3,126 cr) and Axis (lowest TER, 0.17%).
+    - Kotak and UTI show TER anomalies in AMFI's data.
+  - AUDIT/index_comparison: Nifty 500 vs 29 size, factor and sector indices, gross.
+    - No index reaches the 80% gate against Nifty 500. Best: Momentum 50 at 62%; median 10%.
+    - Recorded so that a "switch to the best past index" idea starts at 29 trials.
+
 - 2026-11-29 — **Trading project closed** (section 0). Gate 31% < 80%. Decision: monthly SIP into a Nifty 500 index
   fund. `trading.enabled: false`; Pi paper/exec timers and the listener disabled. Tag `trading-closed-2026-11`.
   Q12 split not adopted (margin within the noise band), recorded as a deviation; future rules require beating by more

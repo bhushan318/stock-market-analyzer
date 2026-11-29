@@ -86,6 +86,32 @@ def amfi_history(a, b, mf=None):
     return parse_amfi(get(url, timeout=240).text)
 
 
+AMFI_TER = ("https://www.amfiindia.com/api/populate-te-rdata-revised?MF_ID={mf}&Month={month}&strCat={cat}&strType=1"
+            "&page={page}&pageSize=100")
+
+
+def amfi_ter(mf_id, month, scheme_name, cats=("50", "52", "104", "101"), pause=2.0):
+    """Latest direct-plan total expense ratio (%) of `scheme_name` from AMFI's TER disclosure (the data behind
+    amfiindia.com/ter-of-mf-schemes) for `month` ('MM-YYYY'), or None if not found. Rows are daily per scheme."""
+    from .alerts import norm_name
+    want, hits = norm_name(scheme_name), []
+    for cat in cats:
+        page = 1
+        while True:
+            d = get(AMFI_TER.format(mf=mf_id, month=month, cat=cat, page=page), timeout=60).json()
+            hits += [r for r in d.get("data") or [] if norm_name(r.get("Scheme_Name")) == want]
+            if page >= (d.get("meta") or {}).get("pageCount", 1):
+                break
+            page += 1
+            time.sleep(pause)
+        if hits:
+            break
+    if not hits:
+        return None
+    r = max(hits, key=lambda x: x.get("TER_Date") or "")
+    return {"ter": float(r["D_TER"]), "date": (r.get("TER_Date") or "")[:10], "source": "AMFI TER disclosure (api/populate-te-rdata-revised)"}
+
+
 # ---------------------------------------------------------------- niftyindices TRI
 
 def nifty_session():

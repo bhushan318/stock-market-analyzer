@@ -276,3 +276,21 @@ def test_disk_parsing():
     assert D.is_read_only(D.mount_options("/mnt/ehd/x", mounts)) and not D.is_read_only(D.mount_options("/home/x", mounts))
     dm = "[100.0] usb 1-1: new device\n[86000.5] I/O error, dev sda, sector 1\n[90000.0] EXT4-fs error (device loop1)\n"
     assert len(D.io_errors(dm, 90100.0)) == 2 and len(D.io_errors(dm, 200000.0)) == 0
+
+
+def test_amfi_ter_picks_latest_direct_ter(monkeypatch):
+    pages = {"50": [{"data": [{"Scheme_Name": "Other Fund", "TER_Date": "2026-11-27T00", "D_TER": "0.9"}], "meta": {"pageCount": 1}}],
+             "52": [{"data": [{"Scheme_Name": "SBI Nifty 500 Index Fund", "TER_Date": "2026-11-01T00", "D_TER": "0.3400"},
+                              {"Scheme_Name": "SBI Nifty 500 Index Fund", "TER_Date": "2026-11-26T00", "D_TER": "0.3600"}],
+                     "meta": {"pageCount": 1}}]}
+
+    class Resp:
+        def __init__(self, d):
+            self.d = d
+
+        def json(self):
+            return self.d
+    monkeypatch.setattr(S, "get", lambda url, **kw: Resp(pages[url.split("strCat=")[1].split("&")[0]][0]))
+    t = S.amfi_ter(22, "11-2026", "SBI Nifty 500 Index Fund- Direct Plan- Growth", cats=("50", "52"), pause=0)
+    assert t["ter"] == 0.36 and t["date"] == "2026-11-26"
+    assert S.amfi_ter(22, "11-2026", "Missing Fund", cats=("50",), pause=0) is None
