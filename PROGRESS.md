@@ -4,6 +4,10 @@ Last updated: 2026-11-29. **TRADING PROJECT CLOSED** (edge-probability gate 31% 
 tag `trading-closed-2026-11`). Decision: monthly SIP into a Nifty 500 index fund, direct plan.
 **Now active:** `sipwatch/` (SIP tracker on the Pi), `FUND_SELECTION.md` (fund comparison; the choice is the owner's),
 `AUDIT/index_comparison/` (Nifty 500 vs size/factor/sector indices). `auditor/` (the strategy tester) is kept and reusable.
+`AUDIT/sip_mix/SIP_MIX.md` (2026-11-29, `python -m auditor sipmix`): monthly SIP split Nifty 500 / Momentum 50 (100/0,
+70/30, 50/50, 0/100), after tax. 70/30 adds ~+2 pts/yr in the median 10-year window (50/50 ~+3.5), and more Momentum 50 beat
+plain Nifty 500 in 93-98% of 5-year windows even at a 1.5%/yr fund cost; crash -66/-67/-70% vs -64%; trails up to ~1.5 yr.
+Caveats: Momentum 50 history mostly back-calculated, overlapping windows, its fund cost not sourced yet. Owner's choice.
 **Next (owner):** choose the fund and runner-up; set `sip.fund`, `sip.runner_up` and `sip.instalment` in config.yaml; give the
 transactions CSV or CAS after the first instalment. Then on the Pi: backfill, enable the three sipwatch timers
 (sipwatch/README.md). Watch the USB disk (dropped out 28 Nov; the disk timer now alerts within 15 minutes).
