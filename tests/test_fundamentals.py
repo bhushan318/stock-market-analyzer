@@ -60,3 +60,9 @@ def test_list_rows():
                               "broadcast_Date": "23-Oct-2026 20:19:37", "seq_Id": "9", "type_Sub": "Original",
                               "xbrl": "https://x/f.xml"}])
     assert if_[0][3:6] == ("2026-07-01", "2026-09-30", "Non-Consolidated") and if_[0][11] == "xbrl"
+
+
+def test_quarter_start_june_quarter():
+    from trader.audit.fundamentals import quarter_start
+    assert [str(quarter_start(t).date()) for t in ("2025-06-30", "2025-09-30", "2025-12-31", "2026-03-31")] == \
+        ["2025-04-01", "2025-07-01", "2025-10-01", "2026-01-01"]

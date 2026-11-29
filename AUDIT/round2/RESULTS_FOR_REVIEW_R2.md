@@ -4,8 +4,8 @@ Run 2026-11-29 · data to 2026-11-26 · ₹1 lakh fresh start in each period · 
 financial year, set-off and carry-forward as in round 1) · **P1** 2006-04→2012-12, **P2** 2013→2019, **P3** 2020→2026-11
 (P3 overlaps round 1's out-of-sample period, which has been seen) · "better" = beats its baseline after tax in all
 of P1, P2 and P3. Universe = top 500 by turnover (a proxy, not the real Nifty 500), today's sector labels.
-**Status: Q9 (fundamentals) is pending.** The filing download is ~11 h at about 1 request/second. The final configuration below
-may change if a fundamental filter passes.
+**Q9 (fundamentals) completed 2026-11-29: not testable.** No filter reached the pre-registered 80% coverage in every year of
+any period, so the final configuration below is unchanged.
 
 ## 1. Verdict
 
@@ -52,7 +52,7 @@ paper trading, not as a validated system.**
 | 8 | b 100% DIY (10 positions) | 13.9 / −39 | 19.1 / −31 | 17.2 / −41 | 17.4 / −41 |
 | 8 | c 50% Momentum fund + 50% DIY | 12.5 / −57 | 18.5 / −26 | 17.4 / −28 | 16.9 / −57 |
 | 8 | d 75% Nifty 500 fund + 25% DIY | 8.6 / −57 | 13.1 / −20 | 14.1 / −31 | 13.1 / −57 |
-| 9 | Fundamental filters (a–d) | *pending* | | | |
+| 9 | Fundamental filters (a–d) | not run: coverage < 80% | not run | not run | not run |
 
 Notes:
 - **Q1.** A loses 9–26 points a year without its top 5 positions; the random median loses 8–11. A's larger
@@ -71,12 +71,20 @@ Notes:
 - **Q7.** Without the switch, 2008 does the damage (P1 6.9%, −56%). A 0% buffer gives the lowest P3 drawdown but loses
   in P1/P2. The switch was off 26–37% of days.
 - **Q8.** DIY beat the fund in P1 and P2 and lost in P3. 50/50 roughly halves the P3 drawdown. Option d is
-  lowest because the Nifty 500 fund itself fell 57% in 2008.
+  lowest because 75% of it is the Nifty 500 fund, whose TRI fell 64% from the Jan 2008 peak to the Mar 2009 trough
+  (this note said "57%" before; 57% is the drawdown of mix d, not of the fund).
+- **Q9.** Coverage of a stock's inputs within the universe each year (`q9_coverage.csv`):
+  - Trailing-12-month profit, filters a and c: 0% in 2006–07, 46–74% in 2008–11, 82–89% in 2012–17, 61–77% in 2018–20, 76–93% from 2021.
+  - Equity, filters b and d: 0% before 2022.
+  - Gaps that cannot be filled: NSE no longer serves 1,483 old results pages (3.6%). For about 1 quarter in 6 in 2018–19 it lists a
+    filing but gives no XBRL file. The 2018–21 XBRL results carry no balance sheet (it was filed as a PDF).
+  - So **none of a–d can be tested on free NSE data under the pre-registered rule**, and nothing was run after seeing the coverage.
+  - The baseline in `q9_fundamentals.csv` reproduces Q2 exactly (10 positions 13.9 / 19.1 / 17.2 / 17.4).
 
 ## 3. Final combined configuration (chosen after seeing the data)
 
 10 positions, shortlist 25, sell when momentum rank > 40, **no price stop**, vetoes, market switch 2%, monthly.
-Everything else is base A. (Q9 pending.)
+Everything else is base A. Q9 added nothing (not testable).
 
 | | P1 | P2 | P3 | Full |
 |---|---|---|---|---|
@@ -101,6 +109,9 @@ Charges for the full period are ₹1.86 lakh. There were no suspect >20% portfol
   options (partial trims with pro-rata cost basis, ATR stop, trend exit) have unit tests, and all 72 tests pass.
 - **Data: NSE moved quarterly results to the "integrated filing" API from 2025.** The old results API silently ends in
   Dec 2024, which would have shown 0% fundamental coverage for 2025–26. Both APIs are now fetched.
+- **My bug: June-quarter start dates in the integrated filings.** I computed 30 Jun − 3 months + 1 day = 31 Mar, while the files
+  say 1 Apr, so 1,304 June-quarter filings (2025–26) parsed empty. Fixed (`quarter_start`, tested); those filings were re-downloaded.
+  Profit coverage for 2025–26 rose from 63–71% to 96–97%.
 - **Data: NSE XBRL files (2018) reference a context ("OneD") that the file never defines.** A strict parser returns
   nothing. Handled with NSE's naming convention (OneD = this quarter, OneI = its end) and tested.
 

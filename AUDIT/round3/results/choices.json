@@ -56,5 +56,7 @@
  },
  "q15b_adopt::trailing 20% from highest close, no rank exit": false,
  "q15b_adopt::trailing 30% from highest close, no rank exit": false,
- "q15b_adopt::trailing 40% from highest close, no rank exit": false
+ "q15b_adopt::trailing 40% from highest close, no rank exit": false,
+ "q10_use_fund_features": true,
+ "q10_hindsight_best": "b LightGBM"
 }

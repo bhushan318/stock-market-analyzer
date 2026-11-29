@@ -1,0 +1,14 @@
+Loading cached audit inputs ...
+Q9 fundamentals ...
+C:\Users\nagar\Downloads\GitHub\stock-market-analyzer\trader\audit\fundamentals_filters.py:85: RuntimeWarning: divide by zero encountered in divide
+  pe = mcap / out["np_ttm"]
+  Q9 baseline: 10 positions: P1 +13.9%/-39% P2 +19.1%/-31% P3 +17.2%/-41% full +17.4%/-41%
+  a profitability: TTM net profit >= 0: no period with enough coverage
+  b quality: D/E <= 1.5 and ROE >= 10% (financials: ROA >= 1%): no period with enough coverage
+  c valuation: P/E > 0 and <= 3 x sector median: no period with enough coverage
+  d = a + b: no period with enough coverage
+[q9 done in 0.5 min]
+FINAL (chosen after seeing the data): 10 positions + ii rank exit only, no stop
+  final FINAL (chosen after seeing the data): 10 positions + ii rank exit only, no stop: P1 +16.0%/-42% P2 +20.9%/-35% P3 +23.1%/-35% full +20.6%/-42%
+  final base A (5 positions): P1 +9.3%/-43% P2 +14.2%/-34% P3 +25.5%/-45% full +17.8%/-43%
+[final done in 0.1 min]

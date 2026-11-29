@@ -5,7 +5,7 @@ It records what has been decided, on what evidence, and what is still open.
 Do not change the live or paper strategy unless a change is listed under "Decided".
 New ideas go under "Open questions" and are tested with the audit rules below.
 
-Last updated: 2026-11-29 (audit round 3 robustness/no-stop/selection/small-stock done; Q9, Q10 pending)
+Last updated: 2026-11-29 (audit round 3 complete incl. Q9, Q10; paper bot live on the Pi from the 30 Nov close)
 
 ---
 
@@ -26,10 +26,11 @@ Configuration chosen after audit round 2 (portfolio A, 10 positions, no price st
 Status: NOT approved for real money. Chosen after seeing the data (~25 variants), so treat as a hypothesis.
 Round 3: robust to costs ×2, slippage ×2, 1-day delay; 99th–100th percentile vs random; but hold-rank
 neighbours 30/50 fall below the Momentum 50 fund in P2, and the round-2 exit choice was a 0.006-point coin flip
-(the runner-up ATR stop makes 16.2% in P3, below the fund). Pending: Q9 (fundamentals), Q10 (ML ranking).
+(the runner-up ATR stop makes 16.2% in P3, below the fund). Q9 fundamentals not testable (coverage); Q10 ML ranking
+loses to the momentum order. No round-3 alternative adopted.
 Paper: `trader/paper_live.py` runs this configuration plus two shadow books (5 positions + −15% stop = round-1
 base A; 10 positions + −15% stop) with the backtest's own code; first decision 2026-11-30 close (needs `git pull`
-+ `paper init` on the Pi). Parity simulated on the PC: 18/18 decisions identical to the backtest re-run.
+done on the Pi 2026-11-29). Parity simulated on the PC: 18/18 decisions identical to the backtest re-run.
 
 ---
 
@@ -91,12 +92,12 @@ Reusable parts: data download and indicator code only, after review.
 | Q6 | Sector filter | done: rejected |
 | Q7 | Market switch buffer | done: 2% |
 | Q8 | Hybrid with funds | done: DIY beat Momentum fund in P1/P2, lost in P3 (with stop); 50/50 lowest P3 drawdown |
-| Q9 | Fundamental filters (point-in-time only): profitability, quality, P/E extremes | pending (filing download ~11 h) |
+| Q9 | Fundamental filters (point-in-time only): profitability, quality, P/E extremes | done: not testable on free NSE data (coverage < 80%; equity missing before 2022) |
 | R3.1 | Robustness: costs ×2, slippage ×2, delay, start months, neighbours, random percentile | done: survives costs/slippage/delay; flags: hold rank 30/50 below fund in P2, positions 12 and worst start month tie fund in P3 |
 | R3.2 | No-stop risk | done: 10/478 positions fell > 40%, 2 > 60% (GITANJALI −90%, PCJEWELLER −80%, lower-circuit runs); −30% safety net rejected |
 | R3.3 | Selection bias (round-2 rules on P1+P2 only) | done: same pick, but by 0.006 pts over the ATR stop, which makes 16.2% in P3 |
 | R3.4 | Small-stock effect | done: 90% of profit from outside top 200; slippage ×3 on them costs 0.3–1.0 pts/yr, still above fund |
-| Q10 | ML ranking vs plain momentum score (RF, LightGBM, ridge, average, past-best; shuffled check) | pending (needs Q9 data); dev run without fundamentals: no ML portfolio beat momentum order in any window |
+| Q10 | ML ranking vs plain momentum score (RF, LightGBM, ridge, average, past-best; shuffled check) | done: weak real pattern (IC ≈ 0.05, t 2.0–2.7 vs shuffled) but past-best portfolio 18.6% vs 23.7% momentum order (2012→), below fund in P2; not adopted |
 | — | News/event layer (Gemini labels) | paper only; no historical test possible |
 
 ---
@@ -138,6 +139,14 @@ Reusable parts: data download and indicator code only, after review.
 ## 8. Log
 
 Add one entry per decision or test round. Newest first.
+
+- 2026-11-29 — Round 3 Q9 + Q10 (round 3 complete). Q9: no fundamental filter testable. TTM-profit coverage is 0% in
+  2006–07 and 61–77% in 2018–20, and equity is missing before 2022 (NSE removed 1,483 old pages; 2018–19 quarters
+  without XBRL; 2018–21 XBRL has no balance sheet). Fixed my June-quarter date bug (1,304 filings re-downloaded).
+  Q10 with fundamentals: RF/LightGBM/average IC ≈ 0.05 (t 2.0–2.7 vs shuffled), not significantly above the momentum
+  score. Past-best portfolio 11.7 (2012) / 16.6 / 21.5 vs 30.3 / 20.9 / 23.1 → not adopted; earnings-yield missingness
+  flagged (t −2.6). Report rewritten to 2 pages (details in RESULTS_R3_DETAILS.md). Pi: USB disk dropped out
+  28 Nov (data image went read-only), fsck by owner, no data lost; paper bot + dry-run exec installed and running.
 
 - 2026-11-29 — Round 3 Q15. (A) "+5% before −5%" on the momentum shortlist: p = 50–57% in every period, group and
   filter (best rule min 53.7%; rule needs 75%) -> no +5/−5 portfolio. Expected return per trade after 0.5% costs

@@ -18,5 +18,6 @@
  "switch_better::no switch": false,
  "switch_better::switch on, buffer 0%": false,
  "switch_better::switch on, buffer 4%": false,
- "final_label": "FINAL (chosen after seeing the data): 10 positions + ii rank exit only, no stop"
+ "final_label": "FINAL (chosen after seeing the data): 10 positions + ii rank exit only, no stop",
+ "q9_better_filter": null
 }

@@ -146,6 +146,11 @@ def list_rows_fr(sym, rows):
     return out
 
 
+def quarter_start(to):
+    """Quarter end -> first day of that quarter (30 Jun -> 1 Apr; 'to - 3 months + 1 day' gave 31 Mar)."""
+    return (pd.Timestamp(to) - pd.offsets.MonthEnd(3) + pd.Timedelta(days=1)).normalize()
+
+
 def list_rows_if(sym, rows):
     out = []
     for x in rows:
@@ -154,7 +159,7 @@ def list_rows_if(sym, rows):
         to = _dt((x.get("qe_Date") or "").title())
         if to is None:
             continue
-        frm = (to - pd.DateOffset(months=3) + pd.Timedelta(days=1)).normalize()
+        frm = quarter_start(to)
         filed = _dt(x.get("broadcast_Date")) or _dt(x.get("creation_Date"))
         cons = "Non-Consolidated" if (x.get("consolidated") or "").lower().startswith("stand") else x.get("consolidated")
         out.append(("if", str(x.get("seq_Id")), sym, frm.date().isoformat(), to.date().isoformat(), cons,
