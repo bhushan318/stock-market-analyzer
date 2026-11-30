@@ -220,6 +220,12 @@ Reusable parts: data download and indicator code only, after review.
 
 Add one entry per decision or test round. Newest first.
 
+- 2026-11-30 — **Paper bot restarted for observation only** (owner's request), as section 0 allows.
+  - `trading.enabled: true`; only `trader-paper.timer` is enabled on the Pi.
+  - Execution stays off: timers disabled, `exec.mode: dry_run`, and the live lock is unset.
+  - First decision: the 30 Nov close.
+  - No money, and no change to the gate result (31%). A good paper record alone does not reopen live trading.
+
 - 2026-11-30 — Inverse-volatility sizing (0c, trial 37): **fail**, dropped. Near-identical returns, falls 0.5-1.9 pts
   smaller vs the 4 required. Other outside-review ideas declined by the owner (F&O-ban exit, faster crash exit, 200-day
   buffer) or already tested (15-20 stocks, liquidity floor, entry timing, survivorship, tax). Trial count 37.

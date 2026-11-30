@@ -127,7 +127,9 @@ sip:                           # SIP tracker (python -m sipwatch; sipwatch/READM
     - {path: /mnt/ehd, write_test: false}
 
 trading:                       # PROJECT CLOSED 2026-11-29 (edge-probability gate 31% < 80%; DECISIONS.md "Final decision").
-  enabled: false               # false = paper bot (paper run/init) and execution (exec run/listen/kite-check) refuse to run.
+  enabled: true                # 2026-11-30: owner restarted the PAPER bot for observation only (no money; gate still 31%).
+                               # Execution stays off: its Pi timers are disabled and exec.mode is dry_run (double live lock).
+                               # false = paper bot (paper run/init) and execution (exec run/listen/kite-check) refuse to run.
                                # Re-enable: set true here AND re-enable the Pi timers (PROGRESS.md "Re-enabling trading").
                                # Reopening needs a new pre-registered idea that passes the same gate first.
   paper_observation: true      # 2026-11-30: paper bot ON for observation only (DECISIONS.md 0b); execution stays OFF.
