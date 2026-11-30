@@ -29,12 +29,10 @@ def test_enabled_flag_lets_jobs_run(monkeypatch):
     assert called == ["paper", "exec"]
 
 
-def test_repo_config_never_live():
-    """Paper may run for observation (2026-11-30), but execution must stay dry-run."""
+def test_repo_config_is_disabled():
     import yaml
     from trader import ROOT
-    cfg = yaml.safe_load(open(ROOT / "config.yaml", encoding="utf8"))
-    assert cfg["exec"]["mode"] == "dry_run" and isinstance(cfg["trading"]["enabled"], bool)
+    assert yaml.safe_load(open(ROOT / "config.yaml", encoding="utf8"))["trading"]["enabled"] is False
 
 
 def test_paper_observation_runs_paper_but_not_exec(capsys, monkeypatch):
