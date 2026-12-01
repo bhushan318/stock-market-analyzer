@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS nav (code INTEGER, date TEXT, nav REAL, PRIMARY KEY (
 CREATE TABLE IF NOT EXISTS scheme (code INTEGER PRIMARY KEY, name TEXT, isin TEXT, first_seen TEXT, last_seen TEXT);
 CREATE TABLE IF NOT EXISTS tri (name TEXT, date TEXT, value REAL, PRIMARY KEY (name, date));
 CREATE TABLE IF NOT EXISTS txn (date TEXT, code INTEGER, isin TEXT, amount REAL, units REAL, nav REAL, kind TEXT,
-                                source TEXT, PRIMARY KEY (date, units, nav));
+                                source TEXT, fkey TEXT NOT NULL DEFAULT '', PRIMARY KEY (date, fkey, units, nav));
 CREATE TABLE IF NOT EXISTS job (name TEXT PRIMARY KEY, last_ok TEXT, last_error TEXT, last_error_at TEXT);
 CREATE TABLE IF NOT EXISTS alert (key TEXT PRIMARY KEY, kind TEXT, text TEXT, first_at TEXT, last_sent TEXT, resolved_at TEXT);
 CREATE TABLE IF NOT EXISTS facts_seen (code INTEGER PRIMARY KEY, as_of TEXT, data TEXT);
@@ -24,6 +24,7 @@ def connect(path):
     if path != ":memory:":
         os.makedirs(os.path.dirname(path), exist_ok=True)
     con = sqlite3.connect(path)
+    _migrate_txn(con)
     con.executescript(SCHEMA)
     if path != ":memory:":
         try:
@@ -31,6 +32,25 @@ def connect(path):
         except OSError:
             pass
     return con
+
+
+def _fkey(code, isin):
+    """Which fund a transaction belongs to: the AMFI code if known, else the ISIN (part of the unique key)."""
+    return str(int(code)) if code else (isin or "")
+
+
+def _migrate_txn(con):
+    """2026-12-01: the txn key was (date, units, nav) - two funds bought on the same day with equal units and NAV
+    collided and one was silently dropped. Rebuild with the fund in the key, keeping every existing row."""
+    cols = [r[1] for r in con.execute("PRAGMA table_info(txn)")]
+    if not cols or "fkey" in cols:
+        return
+    con.execute("ALTER TABLE txn RENAME TO txn_old")
+    con.executescript(SCHEMA)
+    for d, c, i, a, u, n, k, src in con.execute("SELECT date, code, isin, amount, units, nav, kind, source FROM txn_old").fetchall():
+        con.execute("INSERT OR IGNORE INTO txn VALUES (?,?,?,?,?,?,?,?,?)", (d, c, i, a, u, n, k, src, _fkey(c, i)))
+    con.execute("DROP TABLE txn_old")
+    con.commit()
 
 
 def now_s():
@@ -84,8 +104,10 @@ def scheme_isin(con, code):
 def add_txns(con, txns, code=None):
     n = 0
     for t in txns:
-        cur = con.execute("INSERT OR IGNORE INTO txn VALUES (?,?,?,?,?,?,?,?)",
-                          (t["date"], t.get("code") or code, t.get("isin"), t["amount"], t["units"], t["nav"], t["kind"], t["source"]))
+        c = t.get("code") or code
+        cur = con.execute("INSERT OR IGNORE INTO txn VALUES (?,?,?,?,?,?,?,?,?)",
+                          (t["date"], c, t.get("isin"), t["amount"], t["units"], t["nav"], t["kind"], t["source"],
+                           _fkey(c, t.get("isin"))))
         n += cur.rowcount
     con.commit()
     return n

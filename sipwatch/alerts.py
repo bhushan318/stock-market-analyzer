@@ -114,7 +114,7 @@ def expected_instalments(day, start, today):
         y, m = (y + 1, 1) if m == 12 else (y, m + 1)
 
 
-def sip_missing(expected, recorded, today, grace=5):
+def sip_missing(expected, recorded, today, grace=5, code=None):
     """Alert for each expected instalment with no purchase recorded within [date - 3, date + grace] once
     `grace` days have passed (bank holidays / NAV-date shifts are covered by the window)."""
     rec = sorted(recorded)
@@ -123,7 +123,8 @@ def sip_missing(expected, recorded, today, grace=5):
         if (today - d).days <= grace:
             continue
         if not any(d - timedelta(days=3) <= r <= d + timedelta(days=grace) for r in rec):
-            out.append(Alert(f"sip:{d}", "sip", f"SIP: instalment due {d} not recorded within {grace} days. Check the "
+            out.append(Alert(f"sip:{code}:{d}" if code else f"sip:{d}", "sip", f"SIP{f' {code}' if code else ''}: instalment due {d} "
+                             f"not recorded within {grace} days. Check the "
                              "mandate/bank debit, then add it to the transactions CSV (or import the CAS)."))
     return out
 
@@ -164,17 +165,17 @@ def scheme_changes(code, stored_name, today_rows):
     return []
 
 
-def tracking_vs_runner_up(chosen, runner, margin=0.003):
+def tracking_vs_runner_up(chosen, runner, margin=0.003, code=None):
     """chosen/runner: tracking() dicts over the same 12 months. Alert when the chosen fund's tracking difference is
     worse than the runner-up's by more than `margin`, or its tracking error is higher by more than `margin`."""
     if not chosen or not runner:
         return []
     out = []
     if runner["td"] - chosen["td"] > margin:
-        out.append(Alert("fund:td", "fund", f"FUND: 12-month tracking difference {chosen['td']:+.2%} vs runner-up "
+        out.append(Alert(f"fund:td:{code}" if code else "fund:td", "fund", f"FUND{f' {code}' if code else ''}: 12-month tracking difference {chosen['td']:+.2%} vs runner-up "
                          f"{runner['td']:+.2%} (worse by {runner['td'] - chosen['td']:.2%}; threshold {margin:.1%})."))
     if np.isfinite(chosen["te"]) and np.isfinite(runner["te"]) and chosen["te"] - runner["te"] > margin:
-        out.append(Alert("fund:te", "fund", f"FUND: 12-month tracking error {chosen['te']:.2%} vs runner-up {runner['te']:.2%} "
+        out.append(Alert(f"fund:te:{code}" if code else "fund:te", "fund", f"FUND{f' {code}' if code else ''}: 12-month tracking error {chosen['te']:.2%} vs runner-up {runner['te']:.2%} "
                          f"(higher by {chosen['te'] - runner['te']:.2%})."))
     return out
 

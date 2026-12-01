@@ -19,6 +19,7 @@ DEFAULTS = {
     "db": "~/.sipwatch/sip.db",
     "private_dir": "~/.sipwatch/private",
     "fund": None, "runner_up": None,
+    "funds": [],               # several funds: [{code, name, index, runner_up, weight}] (overrides fund/runner_up/index)
     "watch": [],
     "index": "NIFTY 500",
     "instalment": {"day": None, "amount": None, "start": None},

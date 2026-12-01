@@ -41,6 +41,19 @@ It was *not* adopted, because its margin was within the noise band: the 1-day-de
 
 Neighbours, re-tunings and re-runs of ideas already tested are not new ideas. The audited state is tagged `trading-closed-2026-11`.
 
+## 0l. SIP set up (owner's decision, 2026-12-01)
+
+- **Mix:** 50/50 Nifty 500 / Nifty500 Momentum 50 (AUDIT/sip_mix). **Funds (Direct, Growth):** Motilal Oswal Nifty 500
+  Index Fund (AMFI 147625) and Nippon India Nifty 500 Momentum 50 Index Fund (152881). Runner-ups for the tracking
+  check: Axis Nifty 500 (152731) and Axis Nifty500 Momentum 50 (153244).
+- **Instalment:** ₹1 lakh a month (₹50,000 per fund, two SIPs) on the **5th** (salary arrives on the 1st; waiting to the
+  25th adds only ~0.04 pts/yr, AUDIT/sip_day). First instalment **5 January 2027** (mandate registration time).
+- **Platform:** Zerodha Coin (units held in the CDSL demat). Transactions reach the tracker via the CSV import; the CAS
+  parser reads CAMS/KFintech statements only (a CDSL-CAS parser is not built).
+- **Rules:** keep 50/50 only by directing new instalments to the underweight fund (never selling); no sell / exit /
+  pause messages because of market levels or falls (Q11). March harvest plan and April review are for approval only.
+- Tracker: config.yaml `sip.funds`; sipwatch now handles several funds (own index, runner-up and alerts per fund).
+
 ## 0k. Pre-registered test: post-results drift (PEAD), alone and combined with `final` (2026-12-01, trials 71-73, before any returns)
 
 Owner: test the NSE research's #2 idea, and also whether combining it with `final` works better.
@@ -468,6 +481,10 @@ Reusable parts: data download and indicator code only, after review.
 ## 8. Log
 
 Add one entry per decision or test round. Newest first.
+
+- 2026-12-01 — **SIP decided (section 0l):** 50/50 Motilal Oswal Nifty 500 + Nippon India Nifty 500 Momentum 50, ₹1 lakh
+  a month on the 5th via Coin, from 5 Jan 2027. sipwatch upgraded to track several funds; a transactions-table key bug
+  (same date/units/NAV in two funds collided) fixed with a migration.
 
 - 2026-12-01 — Post-results drift (0k, trials 71-73): **all fail**, dropped. Small, unreliable 3-month drift after the
   best results; alone it lags Nifty 500 in 2 of 3 periods; as a priority inside `final` or as a 50/50 blend it lowers

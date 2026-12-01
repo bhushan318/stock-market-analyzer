@@ -111,13 +111,16 @@ collect:                     # NSE data collectors (python -m trader collect ...
 sip:                           # SIP tracker (python -m sipwatch; sipwatch/README.md). Owner fills fund / runner_up / instalment.
   db: ~/.sipwatch/sip.db       # boot drive, outside the repo: holds personal transactions; never committed or sent anywhere
   private_dir: ~/.sipwatch/private   # put the transactions CSV / CAS PDFs here
-  fund: null                   # AMFI scheme code of the chosen fund (Direct, Growth) - the owner's choice (FUND_SELECTION.md)
-  runner_up: null              # AMFI scheme code of the runner-up (tracking comparison)
-  watch: [152731, 154088, 153161, 154798, 147625, 152908, 154604]   # all Nifty 500 index funds, Direct Growth (AMFI 27-Nov-2026)
-  amfi_mf_ids: {152731: 53, 154088: 6, 153161: 20, 154798: 17, 147625: 55, 152908: 22, 154604: 28}   # AMFI fund-house ids (NAV history download)
+  fund: 147625                 # primary fund (owner 2026-12-01; DECISIONS.md 0l): Motilal Oswal Nifty 500 Index Fund, Direct Growth
+  runner_up: 152731            # its runner-up: Axis Nifty 500 Index Fund (tracking comparison)
+  funds:                       # owner's 50/50 SIP via Zerodha Coin (each fund tracked vs its own index and runner-up)
+    - {code: 147625, name: Motilal Oswal Nifty 500 Index Fund, index: NIFTY 500, runner_up: 152731, weight: 0.5}
+    - {code: 152881, name: Nippon India Nifty 500 Momentum 50 Index Fund, index: NIFTY500 MOMENTUM 50, runner_up: 153244, weight: 0.5}
+  watch: [152731, 154088, 153161, 154798, 147625, 152908, 154604, 152881, 153244, 152875, 153003, 154032]   # Nifty 500 + Nifty500 Momentum 50 index funds, Direct Growth (AMFI 27-Nov-2026)
+  amfi_mf_ids: {152731: 53, 154088: 6, 153161: 20, 154798: 17, 147625: 55, 152908: 22, 154604: 28, 152881: 21, 153244: 53, 152875: 55, 153003: 48, 154032: 17}   # AMFI fund-house ids (NAV history download)
   index: NIFTY 500
-  instalment: {day: null, amount: null, start: null}   # e.g. {day: 5, amount: 100000, start: "2026-12-05"}
-  targets: {}                  # rebalancing only with 2+ holdings, e.g. {nifty500: 0.8, gold: 0.2}; empty = off
+  instalment: {day: 5, amount: 100000, start: "2027-01-05"}   # Rs 1 lakh total (Rs 50,000 per fund) on the 5th; first 5-Jan-2027
+  targets: {}                  # empty = the funds' weights above (50/50); rebalancing = redirect new money only, never sell
   tax: {ltcg: 0.125, stcg: 0.20, exempt: 125000, lt_days: 365}   # check the current rules every March
   alerts: {sip_grace_days: 5, track_margin: 0.003, disk_min_free: 0.10, facts_max_age_days: 40, stale_business_days: 2,
            repeat_hours: 24, disk_repeat_hours: 6}

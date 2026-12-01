@@ -38,7 +38,10 @@ Decided 2026-11-29 (DECISIONS.md, section 0). It tracks; it never trades.
 
 ## Setup on the Pi
 
-1. Choose the fund and runner-up (FUND_SELECTION.md). Set them in `config.yaml → sip`: `fund`, `runner_up`, `instalment {day, amount, start}`.
+1. Choose the fund(s) (FUND_SELECTION.md). One fund: `config.yaml → sip`: `fund`, `runner_up`. Several funds (current setup,
+   DECISIONS.md 0l): `sip.funds` = list of `{code, name, index, runner_up, weight}`; each fund is tracked against its own
+   index and runner-up, and the weights are the rebalancing targets (new money only). Plus `instalment {day, amount, start}`.
+   Coin (demat) holdings: add transactions with the CSV import (one row per fund per instalment, with `code`).
 2. One-off history:
    ```
    .venv/bin/python -m sipwatch backfill 3

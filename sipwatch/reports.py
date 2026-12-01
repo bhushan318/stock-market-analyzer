@@ -25,7 +25,12 @@ def weekly_summary(s):
         gain = s["value"] - s["invested"]
         L.append(f"Invested {inr(s['invested'])} | value {inr(s['value'])} | gain {inr(gain)} ({gain / s['invested']:+.1%}) | "
                  f"XIRR {pct(s.get('xirr'))}")
-        L.append(f"Tracking difference vs Nifty 500 TRI: YTD {pct(s.get('td_ytd'))}, since start {pct(s.get('td_start'))}")
+        if s.get("per_fund"):
+            for p in s["per_fund"]:
+                L.append(f"  {p['name']}: value {inr(p['value'])} ({p['value'] / max(s['value'], 1e-9):.0%} of total); "
+                         f"tracking vs {p['index']} TRI: YTD {pct(p.get('td_ytd'))}, since start {pct(p.get('td_start'))}")
+        else:
+            L.append(f"Tracking difference vs Nifty 500 TRI: YTD {pct(s.get('td_ytd'))}, since start {pct(s.get('td_start'))}")
     else:
         L.append("No SIP transactions recorded yet.")
     n = len(s.get("index_falls") or [])

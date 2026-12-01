@@ -45,8 +45,35 @@ def load_facts(path=FACTS):
 
 # ---------------------------------------------------------------- portfolio state
 
-def holding_state(cfg, con, on=None):
-    code = cfg["fund"]
+def funds(cfg):
+    """The SIP's funds: cfg['funds'] (several, each with its own index and runner-up) or the single cfg['fund']."""
+    fl = cfg.get("funds") or []
+    if fl:
+        return [{"code": int(f["code"]), "name": f.get("name"), "index": f.get("index") or cfg["index"],
+                 "runner_up": int(f["runner_up"]) if f.get("runner_up") else None, "weight": float(f.get("weight", 1.0))}
+                for f in fl]
+    return [{"code": cfg["fund"], "name": None, "index": cfg["index"], "runner_up": cfg["runner_up"], "weight": 1.0}] \
+        if cfg.get("fund") else []
+
+
+def indices(cfg):
+    return list(dict.fromkeys([f["index"] for f in funds(cfg)] or [cfg["index"]]))
+
+
+def all_codes(cfg):
+    return [c for c in dict.fromkeys([x for f in funds(cfg) for x in (f["code"], f["runner_up"])] + list(cfg["watch"])) if c]
+
+
+def targets(cfg):
+    """Rebalancing targets {code: weight}: cfg['targets'] if set, else the funds' weights (2+ funds only)."""
+    if cfg.get("targets"):
+        return cfg["targets"]
+    fl = funds(cfg)
+    return {f["code"]: f["weight"] for f in fl} if len(fl) >= 2 else {}
+
+
+def holding_state(cfg, con, on=None, code=None):
+    code = code or cfg["fund"]
     nav = store.nav_series(con, code) if code else pd.Series(dtype=float)
     isin = store.scheme_isin(con, code) if code else None
     tx = [t for t in store.txns(con) if (code and t["code"] == code) or (t["isin"] and isin and t["isin"] == isin)] if code else []
@@ -70,7 +97,9 @@ def next_instalment(cfg, today):
 def daily(cfg, con, now=None, send=S.telegram, fetch=True):
     now = now or datetime.now()
     today = now.date()
-    found, codes = [], [c for c in [cfg["fund"], cfg["runner_up"], *cfg["watch"]] if c]
+    found, codes = [], all_codes(cfg)
+    F = funds(cfg)
+    mine = [c for c in dict.fromkeys(x for f in F for x in (f["code"], f["runner_up"])) if c]
     rows = []
     if fetch:
         try:
@@ -81,21 +110,22 @@ def daily(cfg, con, now=None, send=S.telegram, fetch=True):
             store.job_error(con, "amfi", str(e))
             found += A.fetch_failed("AMFI NAV file", str(e)[:200])
         try:
-            last = store.last_date(con, "tri", "name", cfg["index"] + " TRI") or today - timedelta(days=30)
-            store.save_tri(con, [(n + " TRI", d, v) for n, d, v in S.nifty_tri(cfg["index"], last - timedelta(days=10), today)])
+            for ix in indices(cfg):
+                last = store.last_date(con, "tri", "name", ix + " TRI") or today - timedelta(days=30)
+                store.save_tri(con, [(n + " TRI", d, v) for n, d, v in S.nifty_tri(ix, last - timedelta(days=10), today)])
             store.job_ok(con, "tri")
         except Exception as e:  # noqa: BLE001
             store.job_error(con, "tri", str(e))
             found += A.fetch_failed("niftyindices TRI", str(e)[:200])
-    for code in [c for c in (cfg["fund"], cfg["runner_up"]) if c]:
+    for code in mine:
         if rows:
             found += A.scheme_changes(code, store.scheme_name(con, code), [r for r in rows if r["code"] == code])
         found += A.stale(f"NAV {code}", store.last_date(con, "nav", "code", code), today, cfg["alerts"]["stale_business_days"])
-    found += A.stale(f"{cfg['index']} TRI", store.last_date(con, "tri", "name", cfg["index"] + " TRI"), today,
-                     cfg["alerts"]["stale_business_days"])
+    for ix in indices(cfg):
+        found += A.stale(f"{ix} TRI", store.last_date(con, "tri", "name", ix + " TRI"), today, cfg["alerts"]["stale_business_days"])
     latest, prev, as_of = load_facts()
     found += A.facts_old(as_of, today, cfg["alerts"]["facts_max_age_days"])
-    for code in [c for c in (cfg["fund"], cfg["runner_up"]) if c]:
+    for code in mine:
         new, seen = latest.get(code), store.facts_seen(con, code) or prev.get(code)
         found += A.fund_facts_changes(code, seen, new)
         if new:
@@ -103,7 +133,7 @@ def daily(cfg, con, now=None, send=S.telegram, fetch=True):
     ids = {int(k): v for k, v in (cfg.get("amfi_mf_ids") or {}).items()}
     if fetch and (today.weekday() == 0 or not store.job_last_ok(con, "ter")):      # TER: Mondays (and the first run)
         try:
-            for code in [c for c in (cfg["fund"], cfg["runner_up"]) if c and c in ids]:
+            for code in [c for c in mine if c in ids]:
                 t = S.amfi_ter(ids[code], f"{today:%m-%Y}", store.scheme_name(con, code) or "")
                 if t:
                     old = store.facts_seen(con, -code)
@@ -113,22 +143,26 @@ def daily(cfg, con, now=None, send=S.telegram, fetch=True):
         except Exception as e:  # noqa: BLE001
             store.job_error(con, "ter", str(e))
             found += A.fetch_failed("AMFI TER", str(e)[:200])
-    if cfg["fund"] and cfg["runner_up"]:
-        tri = store.tri_series(con, cfg["index"] + " TRI")
-        a, b = store.nav_series(con, cfg["fund"]), store.nav_series(con, cfg["runner_up"])
+    multi = len(F) > 1
+    for f in F:
+        if not f["runner_up"]:
+            continue
+        tri = store.tri_series(con, f["index"] + " TRI")
+        a, b = store.nav_series(con, f["code"]), store.nav_series(con, f["runner_up"])
         if len(a) and len(b) and len(tri):
             end = min(a.index[-1], b.index[-1], tri.index[-1])
             start = end - pd.DateOffset(months=12)
             if a.index[0] <= start + pd.Timedelta(days=7) and b.index[0] <= start + pd.Timedelta(days=7):
                 found += A.tracking_vs_runner_up(calc.tracking(a, tri, start, end), calc.tracking(b, tri, start, end),
-                                                 cfg["alerts"]["track_margin"])
-    st = holding_state(cfg, con)
+                                                 cfg["alerts"]["track_margin"], code=f["code"] if multi else None)
+    states = {f["code"]: holding_state(cfg, con, code=f["code"]) for f in F}
     ins = cfg["instalment"]
     if ins.get("day") and ins.get("start"):
         exp = A.expected_instalments(ins["day"], date.fromisoformat(str(ins["start"])), today)
-        rec = [date.fromisoformat(t["date"]) for t in st["tx"] if t["units"] > 0]
-        found += A.sip_missing(exp, rec, today, cfg["alerts"]["sip_grace_days"])
-    has_lt = any((today - l.date).days > cfg["tax"]["lt_days"] for l in st["lots"])
+        for f in F:
+            rec = [date.fromisoformat(t["date"]) for t in states[f["code"]]["tx"] if t["units"] > 0]
+            found += A.sip_missing(exp, rec, today, cfg["alerts"]["sip_grace_days"], code=f["code"] if multi else None)
+    has_lt = any((today - l.date).days > cfg["tax"]["lt_days"] for st in states.values() for l in st["lots"])
     hw = A.harvest_window(today, has_lt)
     found += hw
     if store.job_last_ok(con, "started") is None:
@@ -136,8 +170,11 @@ def daily(cfg, con, now=None, send=S.telegram, fetch=True):
     started = store.job_last_ok(con, "started")
     found += A.job_missed("weekly", store.job_last_ok(con, "weekly"), now, 8 * 24, since=started)
     found += A.job_missed("disk", store.job_last_ok(con, "disk"), now, 2, since=started)
-    if len(cfg["targets"]) >= 2 and not store.job_last_ok(con, f"rebalance:{today:%Y-%m}"):
-        found += A.rebalance(calc.drift(cfg.get("values") or {}, cfg["targets"]))
+    tg = targets(cfg)
+    if len(tg) >= 2 and not store.job_last_ok(con, f"rebalance:{today:%Y-%m}"):
+        name = lambda c: fund_label(con, F, c)  # noqa: E731
+        vals = {name(c): holding_value(states.get(c) or holding_state(cfg, con, code=c)) for c in tg}
+        found += A.rebalance(calc.drift(vals, {name(c): w for c, w in tg.items()}))
         store.job_ok(con, f"rebalance:{today:%Y-%m}")
     sent = _send(cfg, con, found, DAILY_SCOPE, now, send)
     if any(a.kind == "harvest" for a in sent):
@@ -150,14 +187,28 @@ def daily(cfg, con, now=None, send=S.telegram, fetch=True):
     return sent
 
 
+def fund_label(con, F, code):
+    f = next((x for x in F if x["code"] == code), {})
+    return f.get("name") or store.scheme_name(con, code) or str(code)
+
+
+def holding_value(st):
+    return sum(l.units for l in st["lots"]) * st["last_nav"] if st["lots"] and st["last_nav"] else 0.0
+
+
 def heartbeat(cfg, con, today):
-    code = cfg["fund"]
-    nl = store.last_date(con, "nav", "code", code) if code else None
-    tl = store.last_date(con, "tri", "name", cfg["index"] + " TRI")
+    F = funds(cfg)
     n = len(store.open_alerts(con))
-    navs = store.nav_series(con, code) if code else []
-    nav_txt = f"NAV {navs.iloc[-1]:.4f} ({nl})" if code and len(navs) else "no fund chosen yet"
-    return A.guard(f"SIP watch {today}: OK - {nav_txt}, TRI {tl or 'n/a'}, open alerts {n}.", "summary")
+    if not F:
+        tl = store.last_date(con, "tri", "name", cfg["index"] + " TRI")
+        return A.guard(f"SIP watch {today}: OK - no fund chosen yet, TRI {tl or 'n/a'}, open alerts {n}.", "summary")
+    parts = []
+    for f in F:
+        navs = store.nav_series(con, f["code"])
+        nl = store.last_date(con, "nav", "code", f["code"])
+        parts.append(f"{f['code']} NAV {navs.iloc[-1]:.4f} ({nl})" if len(navs) else f"{f['code']} NAV n/a")
+    tl = ", ".join(f"{ix} {store.last_date(con, 'tri', 'name', ix + ' TRI') or 'n/a'}" for ix in indices(cfg))
+    return A.guard(f"SIP watch {today}: OK - {'; '.join(parts)}; TRI {tl}; open alerts {n}.", "summary")
 
 
 def disk_job(cfg, con, now=None, send=S.telegram):
@@ -170,32 +221,57 @@ def disk_job(cfg, con, now=None, send=S.telegram):
     return _send(cfg, con, found, DISK_SCOPE, now, send)
 
 
+def _fund_summary(st, tri, today):
+    """One fund's money and tracking figures (None when there are no transactions or NAVs)."""
+    if not (st["tx"] and st["last_nav"]):
+        return None
+    inv = sum(t["amount"] for t in st["tx"] if t["units"] > 0) - sum(t["amount"] for t in st["tx"] if t["units"] < 0)
+    units = sum(t["units"] for t in st["tx"])
+    flows = [(t["date"], -t["amount"] if t["units"] > 0 else t["amount"]) for t in st["tx"]]
+    first = min(t["date"] for t in st["tx"])
+    ty = calc.tracking(st["nav"], tri, max(pd.Timestamp(date(today.year, 1, 1)), pd.Timestamp(first)))
+    ts = calc.tracking(st["nav"], tri, pd.Timestamp(first))
+    return {"invested": inv, "value": units * st["last_nav"], "flows": flows, "last_date": st["nav"].index[-1].date(),
+            "td_ytd": ty["td"] if ty else None, "td_start": ts["td"] if ts else None}
+
+
 def weekly_data(cfg, con, today):
-    st = holding_state(cfg, con)
-    tri = store.tri_series(con, cfg["index"] + " TRI")
-    s = {"as_of": today, "fund_name": store.scheme_name(con, cfg["fund"]) if cfg["fund"] else None, "exempt": cfg["tax"]["exempt"],
-         "next_instalment": next_instalment(cfg, today), "open_alerts": store.open_alerts(con)}
-    if st["tx"] and st["last_nav"]:
-        inv = sum(t["amount"] for t in st["tx"] if t["units"] > 0) - sum(t["amount"] for t in st["tx"] if t["units"] < 0)
-        units = sum(t["units"] for t in st["tx"])
-        flows = [(t["date"], -t["amount"] if t["units"] > 0 else t["amount"]) for t in st["tx"]]
-        value = units * st["last_nav"]
-        flows.append((st["nav"].index[-1].date(), value))
-        first = min(t["date"] for t in st["tx"])
-        y0 = date(today.year, 1, 1)
-        ty = calc.tracking(st["nav"], tri, max(pd.Timestamp(y0), pd.Timestamp(first)))
-        ts = calc.tracking(st["nav"], tri, pd.Timestamp(first))
-        s.update({"invested": inv, "value": value, "xirr": calc.xirr(flows), "td_ytd": ty["td"] if ty else None,
-                  "td_start": ts["td"] if ts else None})
-    s["fund_dd"] = calc.drawdown_now(st["nav"]) if len(st["nav"]) else None
-    hist = tri[tri.index >= "2006-01-01"]
+    F = funds(cfg) or [{"code": None, "name": None, "index": cfg["index"], "runner_up": None, "weight": 1.0}]
+    s = {"as_of": today, "exempt": cfg["tax"]["exempt"], "next_instalment": next_instalment(cfg, today),
+         "open_alerts": store.open_alerts(con)}
+    names = [fund_label(con, F, f["code"]) for f in F if f["code"]]
+    s["fund_name"] = " + ".join(names) if names else None
+    per, flows, last_dates, dds, lt = [], [], [], [], 0.0
+    empty = {"tx": [], "last_nav": None, "nav": pd.Series(dtype=float), "realised": [], "lots": []}
+    for f in F:
+        st = holding_state(cfg, con, code=f["code"]) if f["code"] else empty
+        tri = store.tri_series(con, f["index"] + " TRI")
+        fs = _fund_summary(st, tri, today)
+        if fs:
+            per.append({"name": fund_label(con, F, f["code"]), "index": f["index"], **fs})
+            flows += fs["flows"]
+            last_dates.append(fs["last_date"])
+        if len(st["nav"]):
+            dds.append(calc.drawdown_now(st["nav"]))
+        lt += calc.realised_lt_in_fy(st["realised"], calc.fy_of(today))
+    if per:
+        value = sum(p["value"] for p in per)
+        s.update({"invested": sum(p["invested"] for p in per), "value": value,
+                  "xirr": calc.xirr(flows + [(max(last_dates), value)])})
+        if len(F) == 1:
+            s.update({"td_ytd": per[0]["td_ytd"], "td_start": per[0]["td_start"]})
+        else:
+            s["per_fund"] = [{k: p[k] for k in ("name", "index", "invested", "value", "td_ytd", "td_start")} for p in per]
+    s["fund_dd"] = min(dds) if dds else None
+    tri0 = store.tri_series(con, cfg["index"] + " TRI")
+    hist = tri0[tri0.index >= "2006-01-01"]
     if len(hist):
         falls = calc.big_falls(hist, 0.20)
         s["index_falls"] = falls
         if falls:
             w = min(falls, key=lambda f: f[2])
             s["worst_fall"], s["worst_fall_year"] = w[2], w[1].year
-    s["lt_realised_fy"] = calc.realised_lt_in_fy(st["realised"], calc.fy_of(today))
+    s["lt_realised_fy"] = lt
     return s
 
 
@@ -206,44 +282,62 @@ def weekly(cfg, con, now=None, send=S.telegram):
 
 
 def harvest(cfg, con, today=None):
+    """March plan per fund; the Rs 1.25 lakh long-term exemption is shared across all funds (one FY limit)."""
     today = today or date.today()
-    st = holding_state(cfg, con)
     latest, _, _ = load_facts()
-    f = latest.get(cfg["fund"]) or {}
-    left = cfg["tax"]["exempt"] - calc.realised_lt_in_fy(st["realised"], calc.fy_of(today))
-    if not st["last_nav"]:
-        return A.guard(f"TAX HARVEST {today}: no NAV/transactions yet; for your approval: nothing to do.", "harvest")
-    plan = calc.harvest_plan(st["lots"], st["last_nav"], today, left, cfg["tax"]["lt_days"],
-                             f.get("exit_load_days") or 0, f.get("exit_load_rate") or 0.0)
-    return reports.harvest_message(plan, st["last_nav"], today, left, store.scheme_name(con, cfg["fund"]), f.get("exit_load"))
+    F = funds(cfg)
+    if not F:
+        return A.guard(f"TAX HARVEST {today}: no fund chosen; for your approval: nothing to do.", "harvest")
+    states = {f["code"]: holding_state(cfg, con, code=f["code"]) for f in F}
+    left = cfg["tax"]["exempt"] - sum(calc.realised_lt_in_fy(st["realised"], calc.fy_of(today)) for st in states.values())
+    msgs = []
+    for f in F:
+        st, fx = states[f["code"]], latest.get(f["code"]) or {}
+        if not st["last_nav"]:
+            msgs.append(A.guard(f"TAX HARVEST {today} for {fund_label(con, F, f['code'])}: no NAV/transactions yet; "
+                                "for your approval: nothing to do.", "harvest"))
+            continue
+        plan = calc.harvest_plan(st["lots"], st["last_nav"], today, left, cfg["tax"]["lt_days"],
+                                 fx.get("exit_load_days") or 0, fx.get("exit_load_rate") or 0.0)
+        msgs.append(reports.harvest_message(plan, st["last_nav"], today, left, fund_label(con, F, f["code"]), fx.get("exit_load")))
+        left -= plan["gain"]
+    return "\n\n".join(msgs)
 
 
 def review(cfg, con, today=None):
+    """April cost check per fund vs its own runner-up and index."""
     today = today or date.today()
     latest, _, as_of = load_facts()
-    f, g = latest.get(cfg["fund"]) or {}, latest.get(cfg["runner_up"]) or {}
-    tri = store.tri_series(con, cfg["index"] + " TRI")
-    tr = lambda c: calc.tracking(store.nav_series(con, c), tri, pd.Timestamp(today) - pd.DateOffset(months=12)) if c else None  # noqa: E731
-    st = holding_state(cfg, con)
-    r = {"year": today.year, "fund_name": store.scheme_name(con, cfg["fund"]) if cfg["fund"] else "no fund chosen",
-         "ter": f.get("ter"), "runner_name": store.scheme_name(con, cfg["runner_up"]) if cfg["runner_up"] else None,
-         "runner_ter": g.get("ter"), "track": tr(cfg["fund"]), "runner_track": tr(cfg["runner_up"]), "facts_as_of": as_of}
-    if st["last_nav"] and f.get("ter") is not None and g.get("ter") is not None:
-        value = sum(l.units for l in st["lots"]) * st["last_nav"]
-        left = cfg["tax"]["exempt"] - calc.realised_lt_in_fy(st["realised"], calc.fy_of(today))
-        sc = calc.switch_cost(st["lots"], st["last_nav"], today, f.get("exit_load_rate") or 0.0, f.get("exit_load_days") or 0,
-                              cfg["tax"], left)
-        save = value * (f["ter"] - g["ter"]) / 100
-        r.update({"switch_cost": sc, "value": value, "ter_saving_per_year": save,
-                  "breakeven_years": sc["total"] / save if save > 0 else float("inf")})
-    return reports.review_message(r)
+    F = funds(cfg)
+    if not F:
+        return reports.review_message({"year": today.year, "fund_name": "no fund chosen", "ter": None, "facts_as_of": as_of})
+    out = []
+    for fd in F:
+        f, g = latest.get(fd["code"]) or {}, latest.get(fd["runner_up"]) or {}
+        tri = store.tri_series(con, fd["index"] + " TRI")
+        start = pd.Timestamp(today) - pd.DateOffset(months=12)
+        tr = lambda c: calc.tracking(store.nav_series(con, c), tri, start) if c else None  # noqa: E731
+        st = holding_state(cfg, con, code=fd["code"])
+        r = {"year": today.year, "fund_name": fund_label(con, F, fd["code"]), "ter": f.get("ter"),
+             "runner_name": store.scheme_name(con, fd["runner_up"]) if fd["runner_up"] else None,
+             "runner_ter": g.get("ter"), "track": tr(fd["code"]), "runner_track": tr(fd["runner_up"]), "facts_as_of": as_of}
+        if st["last_nav"] and f.get("ter") is not None and g.get("ter") is not None:
+            value = holding_value(st)
+            left = cfg["tax"]["exempt"] - calc.realised_lt_in_fy(st["realised"], calc.fy_of(today))
+            sc = calc.switch_cost(st["lots"], st["last_nav"], today, f.get("exit_load_rate") or 0.0,
+                                  f.get("exit_load_days") or 0, cfg["tax"], left)
+            save = value * (f["ter"] - g["ter"]) / 100
+            r.update({"switch_cost": sc, "value": value, "ter_saving_per_year": save,
+                      "breakeven_years": sc["total"] / save if save > 0 else float("inf")})
+        out.append(reports.review_message(r))
+    return "\n\n".join(out)
 
 
 def backfill(cfg, con, years=3):
     """NAV history per fund house (config sip.amfi_mf_ids: scheme code -> AMFI fund-house id), 90-day windows,
     then the index TRI since April 2005. Polite: one request at a time with a pause."""
     import time
-    codes = {c for c in [cfg["fund"], cfg["runner_up"], *cfg["watch"]] if c}
+    codes = set(all_codes(cfg))
     ids = {int(k): v for k, v in (cfg.get("amfi_mf_ids") or {}).items()}
     groups = {}
     for c in codes:
@@ -257,11 +351,12 @@ def backfill(cfg, con, years=3):
             print(f"  NAV fund house {mf or 'all'} {a}..{b}: {n} rows", flush=True)
             a = b + timedelta(days=1)
             time.sleep(1.0)
-    s, a = S.nifty_session(), date(2005, 4, 1)
-    have = store.last_date(con, "tri", "name", cfg["index"] + " TRI")
-    a = have - timedelta(days=10) if have else a
-    while a < end:
-        b = min(end, a + timedelta(days=360))
-        store.save_tri(con, [(n + " TRI", d, v) for n, d, v in S.nifty_tri(cfg["index"], a, b, s)])
-        a = b + timedelta(days=1)
-    print(f"  TRI to {store.last_date(con, 'tri', 'name', cfg['index'] + ' TRI')}", flush=True)
+    s = S.nifty_session()
+    for ix in indices(cfg):
+        have = store.last_date(con, "tri", "name", ix + " TRI")
+        a = have - timedelta(days=10) if have else date(2005, 4, 1)
+        while a < end:
+            b = min(end, a + timedelta(days=360))
+            store.save_tri(con, [(n + " TRI", d, v) for n, d, v in S.nifty_tri(ix, a, b, s)])
+            a = b + timedelta(days=1)
+        print(f"  {ix} TRI to {store.last_date(con, 'tri', 'name', ix + ' TRI')}", flush=True)

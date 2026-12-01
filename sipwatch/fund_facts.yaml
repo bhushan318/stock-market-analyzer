@@ -30,6 +30,18 @@ snapshots:
         exit_load_days: 0
         exit_load_rate: 0.0
         source: "https://assets.kotakmf.com/kotak_admin/cms/essential_pdf/4171/KIM%20-%20Kotak%20NIFTY%20500%20Index.pdf"
+      152881:   # Nippon India Nifty 500 Momentum 50 Index Fund - Direct Growth (owner's fund, 2026-12-01)
+        ter: 0.55
+        exit_load: "Nil"
+        exit_load_days: 0
+        exit_load_rate: 0.0
+        source: "TER: AMFI TER disclosure 2026-11-27 (AUDIT/fund_research/momentum/funds.csv). Exit load: https://mf.nipponindiaim.com/InvestorServices/FundwiseFactsheet/NipponIndia-Nifty-500-Momentum-50-Index-Fund-MF-Factsheet-2026.pdf (Oct 2026); SID 2026-11-30 'Exit Load: NIL'"
+      153244:   # Axis Nifty500 Momentum 50 Index Fund - Direct Growth (runner-up)
+        ter: 0.53
+        exit_load: "0.25% if redeemed/switched out within 15 days of allotment; Nil after"
+        exit_load_days: 15
+        exit_load_rate: 0.0025
+        source: "TER: AMFI TER disclosure 2026-11-26 (AUDIT/fund_research/momentum/funds.csv). Exit load: https://www.axismf.com/efactsheet/Oct-2026/Innerpage/Axis%20Fund%20Factsheet%20October%202026.pdf"
       147625:   # Motilal Oswal Nifty 500 Index Fund - Direct Growth
         ter: 0.23
         exit_load: "1% if redeemed on or before 15 days from allotment; Nil after"

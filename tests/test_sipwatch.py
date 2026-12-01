@@ -297,3 +297,81 @@ def test_amfi_ter_picks_latest_direct_ter(monkeypatch):
     t = S.amfi_ter(22, "11-2026", "SBI Nifty 500 Index Fund- Direct Plan- Growth", cats=("50", "52"), pause=0)
     assert t["ter"] == 0.36 and t["date"] == "2026-11-26"
     assert S.amfi_ter(22, "11-2026", "Missing Fund", cats=("50",), pause=0) is None
+
+
+# ---------------------------------------------------------------- two funds (owner's 50/50, 2026-12-01)
+
+CFG2 = {**CFG, "fund": 147625, "runner_up": 152731,
+        "funds": [{"code": 147625, "name": "MO Nifty 500", "index": "NIFTY 500", "runner_up": 152731, "weight": 0.5},
+                  {"code": 152881, "name": "Nippon Mom 50", "index": "NIFTY500 MOMENTUM 50", "runner_up": 153244, "weight": 0.5}],
+        "instalment": {"day": 5, "amount": 100000, "start": "2026-10-05"}}
+
+
+def _con_two_funds(mom_nav=10.0):
+    con = store.connect(":memory:")
+    days = pd.bdate_range("2026-09-01", "2026-11-27")
+    store.save_tri(con, [("NIFTY 500 TRI", d.date().isoformat(), 1000.0) for d in days] +
+                   [("NIFTY500 MOMENTUM 50 TRI", d.date().isoformat(), 1000.0) for d in days])
+    rows = []
+    for code, v in ((147625, 10.0), (152731, 10.0), (152881, mom_nav), (153244, 10.0)):
+        rows += [{"code": code, "name": f"F{code}", "isin": f"I{code}", "date": d.date().isoformat(), "nav": v} for d in days]
+    store.save_nav(con, rows)
+    for d in ("2026-10-05", "2026-11-05"):
+        store.add_txns(con, [{"date": d, "code": c, "isin": f"I{c}", "amount": 50000, "units": 5000, "nav": 10.0,
+                              "kind": "purchase", "source": "csv"} for c in (147625, 152881)])
+    return con
+
+
+def test_two_funds_config_helpers():
+    assert [f["code"] for f in J.funds(CFG2)] == [147625, 152881]
+    assert J.indices(CFG2) == ["NIFTY 500", "NIFTY500 MOMENTUM 50"]
+    assert J.targets(CFG2) == {147625: 0.5, 152881: 0.5} and J.targets(CFG) == {}
+    assert set(J.all_codes(CFG2)) >= {147625, 152731, 152881, 153244}
+    assert [f["code"] for f in J.funds(CFG)] == [147625]                   # single-fund config unchanged
+
+
+def test_two_funds_weekly_and_heartbeat():
+    con = _con_two_funds()
+    s = J.weekly_data(CFG2, con, date(2026, 11, 28))
+    assert s["invested"] == 200000 and abs(s["value"] - 200000) < 1e-6 and len(s["per_fund"]) == 2
+    msg = R.weekly_summary(s)
+    assert "MO Nifty 500" in msg and "NIFTY500 MOMENTUM 50 TRI" in msg and "50% of total" in msg
+    hb = J.heartbeat(CFG2, con, date(2026, 11, 28))
+    assert "147625 NAV" in hb and "152881 NAV" in hb and "NIFTY500 MOMENTUM 50" in hb
+
+
+def test_two_funds_rebalance_redirects_new_money_only():
+    con = _con_two_funds(mom_nav=14.0)                                     # momentum fund now 58% of the total
+    msgs = []
+    sent = J.daily(CFG2, con, now=datetime(2026, 12, 1, 7, 30), send=msgs.append, fetch=False)
+    rb = [a for a in sent if a.kind == "rebalance"]
+    assert rb and any("Nippon Mom 50" in a.text for a in rb)
+    for m in msgs:
+        A.guard(m, "summary")                                              # never a sell/reduce wording
+    assert all("direct the next SIP" in a.text for a in rb)
+
+
+def test_two_funds_missing_instalment_is_per_fund():
+    con = _con_two_funds()
+    con.execute("DELETE FROM txn WHERE code=152881 AND date='2026-11-05'")
+    con.commit()
+    sent = J.daily(CFG2, con, now=datetime(2026, 11, 20, 7, 30), send=lambda m: None, fetch=False)
+    keys = {a.key for a in sent if a.kind == "sip"}
+    assert keys == {"sip:152881:2026-11-05"}
+
+
+def test_txn_key_includes_fund_and_old_db_migrates(tmp_path):
+    import sqlite3
+    p = str(tmp_path / "old.db")
+    old = sqlite3.connect(p)
+    old.execute("CREATE TABLE txn (date TEXT, code INTEGER, isin TEXT, amount REAL, units REAL, nav REAL, kind TEXT, "
+                "source TEXT, PRIMARY KEY (date, units, nav))")
+    old.execute("INSERT INTO txn VALUES ('2026-10-05', 147625, 'I1', 50000, 5000, 10.0, 'purchase', 'csv')")
+    old.commit(); old.close()
+    con = store.connect(p)
+    assert len(store.txns(con)) == 1                                       # existing row kept
+    n = store.add_txns(con, [{"date": "2026-10-05", "code": 152881, "isin": "I2", "amount": 50000, "units": 5000,
+                              "nav": 10.0, "kind": "purchase", "source": "csv"}])
+    assert n == 1 and len(store.txns(con)) == 2                            # same day/units/NAV, other fund: kept
+    assert store.add_txns(con, [{"date": "2026-10-05", "code": 152881, "isin": "I2", "amount": 50000, "units": 5000,
+                                 "nav": 10.0, "kind": "purchase", "source": "csv"}]) == 0   # true duplicate: ignored
