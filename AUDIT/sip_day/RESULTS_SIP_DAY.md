@@ -14,7 +14,18 @@ buy on the first trading day on or after the chosen day, after tax (FIFO, LTCG 1
 
 - The 25th is the most consistent best day, the 1st the most frequent worst, but the gap is only ~0.1-0.16 points a
   year (at most 0.33 in any 10-year window): about ₹2-5 lakh on ₹13.7 crore over 20 years.
-- Likely reasons: the 25th invests next month's money about a week earlier, and it is in place before the
-  turn-of-the-month days when returns tend to cluster. Windows overlap heavily, so "95%" overstates the certainty.
+- Likely reason: the 25th buys before the turn-of-the-month days (last and first few sessions) when returns tend to
+  cluster; the 1st buys partway through them. (Corrected: an earlier note said "invests a week earlier" - wrong, in this
+  test each month's money is invested later on the 25th.) Windows overlap heavily, so "95%" overstates the certainty.
 - Practical: pick the day that never fails for lack of money; if salary arrives before the 25th, the 25th is marginally better.
 - The 28th's lower final value (not shown) is because some February instalments were skipped in the test (242 vs 248).
+
+## Owner's case: salary on the 1st (money available from the 1st, waiting cash earns 3% in the bank)
+
+| ₹1 lakh a month, 2006-2026 | Invest on the 5th | Hold in the bank, invest on the 25th |
+|---|---|---|
+| 100% Nifty 500 | 11.73% (₹9.66 cr) | 11.77% (₹9.71 cr) |
+| 50/50 | 14.48% (₹13.70 cr) | 14.52% (₹13.77 cr) |
+
+10-year windows: the 25th is ahead in 77-88%, median +0.03-0.04 points a year (range −0.13 to +0.17). The idle weeks
+cancel most of the edge. **Owner chose the 5th (2026-12-01).**
