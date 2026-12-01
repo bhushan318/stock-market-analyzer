@@ -72,6 +72,9 @@ for as long as it takes. Question: how often is all the money stuck, and what is
   - Benchmark: ₹5 lakh split equally across the same 50 stocks at the start day's open, held to 30 Nov.
   - Pass (all): ends above the benchmark (both before tax) for ≥ 80% of start days, AND its worst start is no worse
     than the benchmark's worst start. 60 days is a screen only: a pass earns paper trading, never real money.
+- **Result (2026-12-01): FAIL, dropped.** 0 of 58 start days beat buy-and-hold; 57 of 58 lost money (start 2 Sep −₹19,980,
+  worst start 18 Sep −₹25,561, while holding the 50 stocks made +₹27,552 / +₹36,869). All 5 slots stuck on up to 69% of
+  days (25 days in a row). AUDIT/neverloss/RESULTS_NEVERLOSS.md. Trial count now 57.
 
 ## 0f. Pre-registered screen: midday intraday scalps on Nifty 50, 5-minute bars (2026-12-01, trials 43-54, before any data download)
 
@@ -351,6 +354,9 @@ Reusable parts: data download and indicator code only, after review.
 ## 8. Log
 
 Add one entry per decision or test round. Newest first.
+
+- 2026-12-01 — ₹5 lakh, 5 daily scalps, never sell at a loss (0g, trial 57, run on the 60-day 5-minute set at the owner's
+  request): **fail**, dropped. Lost from 57 of 58 start days in a rising market; stuck gap-down stocks outweigh capped wins.
 
 - 2026-12-01 — Owner's follow-up to 0f: hold the midday misses until they reach the target (descriptive look on the
   same 59 days, NOT pre-registered; counted as trials 55-56). 96% of misses recovered (62% next day), but a held trade
