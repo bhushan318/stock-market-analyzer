@@ -37,9 +37,35 @@ It was *not* adopted, because its margin was within the noise band: the 1-day-de
 **Reopening rule.** Only a genuinely new idea reopens the trading project, and it must go through these steps in order:
 1. Write it down and pre-register it in this file, with its adoption gate, before any test is run.
 2. Judge it with the same edge-probability gate: deflated Sharpe over all trials so far, plus the skeptical Bayesian check; the lower number must be ≥ 80%.
-3. Count every variant tried as a trial. The count started at 36 and only goes up (37 after 0c, 40 after 0d, 42 after 0e).
+3. Count every variant tried as a trial. The count started at 36 and only goes up (37 after 0c, 40 after 0d, 42 after 0e, 54 after 0f).
 
 Neighbours, re-tunings and re-runs of ideas already tested are not new ideas. The audited state is tagged `trading-closed-2026-11`.
+
+## 0f. Pre-registered screen: midday intraday scalps on Nifty 50, 5-minute bars (2026-12-01, trials 43-54, before any data download)
+
+Owner's idea: trade only around 12-2 pm (away from the open, the close and most news), small targets of 0.1-0.2%,
+optionally only stocks having a bad day, with or without a stop-loss.
+- **Data:** Yahoo Finance 5-minute bars, last 60 days (the most Yahoo serves), today's Nifty 50 (survivorship: today's
+  list; minor over 60 days). Times in IST, bars labelled by start time. A stock-day is used only if it has the 12:15
+  bar, every bar to 14:10, and a previous session close. Bars with high < low, zero prices or a jump > 10% vs the
+  previous bar are treated as bad prints and drop that stock-day.
+- **Trade:** buy at the open of the 12:15 bar + 0.02% slippage. Exit, checked bar by bar from 12:15 to 14:10:
+  target hit when a bar's high ≥ entry × (1 + target) -> sold at exactly that price (limit order);
+  stop hit when a bar's low ≤ entry × (1 − stop) -> sold at that price − 0.02%; if both in the same bar, the STOP counts
+  (conservative); otherwise sold at the 14:10 bar close (= 14:15) − 0.02%. One trade per stock per day, ₹1 lakh each.
+- **Charges (Zerodha intraday equity):** brokerage min(₹20, 0.03%) per order; STT 0.025% on the sell; NSE transaction
+  0.00297% per side; SEBI ₹10/crore; GST 18% on brokerage + transaction + SEBI; stamp 0.003% on the buy.
+  ₹10 lakh per trade is also reported (information only). Intraday profit is taxed at the slab rate: not deducted here.
+- **Grid = 12 trials (43-54):** target 0.1% or 0.2% × stop none or 0.3% × entry rule:
+  (a) every Nifty 50 stock; (b) only stocks that opened red (first bar's open < previous session's close);
+  (c) only stocks down 1% or more at entry vs the previous close. (News filter not possible: no announcement history
+  for these 50 stocks in the last 60 days on the PC.)
+- **Pass (each trial; all must hold):** mean net profit per trade (₹1 lakh, after charges) > 0 in BOTH halves of the
+  days (first 30 / last 30); and a day-block bootstrap (10,000 resamples of days, seed 4300) gives P(mean net > 0)
+  ≥ 99.6% (95% adjusted for 12 trials). Win rate is reported but has no pass role.
+- **Deviation, recorded:** the section-0 edge gate (monthly returns vs the Momentum 50 fund) cannot be applied to 60
+  days of intraday trades. This is a screen: a pass only earns paper trading plus a longer re-test (Yahoo 1-hour bars,
+  2 years) - never real money. A fail drops the idea. The trial count becomes 54 either way.
 
 ## 0e. Pre-registered tests: residual momentum (trial 41) and a breadth market gate (trial 42) (2026-12-01, before any result)
 
