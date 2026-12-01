@@ -37,9 +37,32 @@ It was *not* adopted, because its margin was within the noise band: the 1-day-de
 **Reopening rule.** Only a genuinely new idea reopens the trading project, and it must go through these steps in order:
 1. Write it down and pre-register it in this file, with its adoption gate, before any test is run.
 2. Judge it with the same edge-probability gate: deflated Sharpe over all trials so far, plus the skeptical Bayesian check; the lower number must be ≥ 80%.
-3. Count every variant tried as a trial. The count started at 36 and only goes up (37 after 0c, 40 after 0d, 42 after 0e, 54 after 0f, 56 after the 0f hold look).
+3. Count every variant tried as a trial. The count started at 36 and only goes up (37 after 0c, 40 after 0d, 42 after 0e, 54 after 0f, 56 after the 0f hold look, 57 after 0g).
 
 Neighbours, re-tunings and re-runs of ideas already tested are not new ideas. The audited state is tagged `trading-closed-2026-11`.
+
+## 0g. Pre-registered test: ₹5 lakh, 5 daily scalps, never sell at a loss (2026-12-01, trial 57, before any result)
+
+Owner's rule: start with ₹5 lakh as 5 slots; each morning fill free slots; sell only at a profit, holding as delivery
+for as long as it takes. Question: how often is all the money stuck, and what is the profit, especially in the worst case.
+- **Data:** audit daily panel 2005-2026 (adjusted OHLC, delisted stocks included). Universe each day: point-in-time top
+  50 by 126-day median traded value (a Nifty 50 stand-in without survivorship bias). Daily bars are exact here: with a
+  buy at the open and no stop, a limit sell fills on any day whose high reaches it.
+- **Each session, in order:** (1) positions bought on an earlier day sell if the day's high ≥ entry × 1.004 (+0.4%, about
+  +₹140 per ₹1 lakh after delivery charges), at that price − 0.02%; (2) slots free at the open (freed on an earlier day)
+  buy at the open + 0.02%: stocks of the universe that opened below the previous close, biggest gap down first, not
+  already held; budget = cash / free slots (profits compound); (3) a position bought today sells the same day if the
+  high ≥ entry × 1.002 (+0.2%, about +₹117 after intraday charges); otherwise it is held as delivery.
+- **Never sold below target, no time limit.** A stock that stops trading while held stays at its last close.
+  Positions open at the end are valued at the last close minus delivery sell charges.
+- **Charges:** same-day round trip = Zerodha intraday (0f); held positions = Zerodha delivery (STT 0.1% each side, stamp
+  0.015%, transaction, SEBI, GST, ₹15.93 DP per sell). Before tax (same-day profit = slab-rate income; held = STCG 20%).
+- **Windows:** every 3-year and 1-year window starting at a month start from 2006-04; the full period; and fixed
+  worst-case starts run to the end of data: 2008-01-01, 2010-11-01, 2015-03-02, 2020-01-20, 2024-09-27.
+- **Reported:** share of days with all 5 slots full ("no money to trade"), longest such stretch, trades, profit and CAGR,
+  worst fall of the marked value, longest-held position, losses still open at the end; vs ₹5 lakh in Nifty 500 TRI − 0.2%.
+- **Pass (all):** beats Nifty 500 buy-and-hold (both before tax) in ≥ 80% of 3-year windows, AND its worst 3-year window is
+  no worse than Nifty 500's worst. If it passes: paper trading only. Trial count 57 either way.
 
 ## 0f. Pre-registered screen: midday intraday scalps on Nifty 50, 5-minute bars (2026-12-01, trials 43-54, before any data download)
 
