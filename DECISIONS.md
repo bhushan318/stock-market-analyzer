@@ -70,6 +70,12 @@ Neighbours, re-tunings and re-runs of ideas already tested are not new ideas. Th
 - Pass: after-tax CAGR ≥ buy-and-hold after tax in each of P1, P2 and P3. Also reported: time in market, worst fall,
   trades, win rate. Check (information): 2020-2026 on real NIFTYBEES prices (market.db) with fills at the next open.
 - Trial count becomes 68 either way.
+- **Results (2026-12-01):** RSI(2) (68) **FAIL**: 3.3-4.0% vs 9.4-12.5% buy-and-hold after tax. ORB 64, 65, 66 **FAIL**.
+  **ORB 67 (15-minute breakout, in-play stocks) PASSES its rule**: 290 trades, +₹366 per ₹1 lakh trade, both halves
+  positive, bootstrap 100%. Checks: daily P&L correlates 0.83 with the market's intraday move (−₹358 per trade on down
+  days); September lost (−₹136); half the edge is "in-play stocks rose"; best 5 days = 58% of profit; one pass in 68
+  trials from one rising stretch. Per the rule: paper trading only (forward 5-minute collection needed; no longer
+  history exists). AUDIT/orb/RESULTS_ORB.md, AUDIT/rsi2/RESULTS_RSI2.md. Trial count now 68.
 
 ## 0h. Pre-registered test: pick 10 "growing" Nifty 50 stocks at 12:15 (2026-12-01, trials 58-63, before any result)
 
@@ -411,6 +417,10 @@ Reusable parts: data download and indicator code only, after review.
 ## 8. Log
 
 Add one entry per decision or test round. Newest first.
+
+- 2026-12-01 — Owner's strategy review (0i): RSI(2) pullback on the Nifty 50 fails (about 4% vs 11% a year). Opening-range
+  breakout: 3 of 4 fail; **trial 67 (15-minute breakout, in-play Nifty 50 stocks) passes its pre-registered screen**
+  but is market-direction dependent and from one 59-day rising stretch -> paper trading only. Trial count 68.
 
 - 2026-12-01 — 10 "growing" Nifty 50 stocks at 12:15 (0h, trials 58-63): **all fail**, dropped. Selection lifts the
   average trade only from −₹151 to about −₹110. The ₹5 lakh never-sell portfolio with "strong today" made a median
