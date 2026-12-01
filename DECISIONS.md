@@ -66,6 +66,9 @@ optionally only stocks having a bad day, with or without a stop-loss.
 - **Deviation, recorded:** the section-0 edge gate (monthly returns vs the Momentum 50 fund) cannot be applied to 60
   days of intraday trades. This is a screen: a pass only earns paper trading plus a longer re-test (Yahoo 1-hour bars,
   2 years) - never real money. A fail drops the idea. The trial count becomes 54 either way.
+- **Result (2026-12-01): all 12 FAIL, dropped.** 59 days, 2,942 stock-days. Win rates 47-78%, but every trial loses
+  ₹123-189 per ₹1 lakh trade after charges, in both halves (bootstrap P > 0 = 0%). The 0.1% target wins 77% of the time
+  and keeps ₹18 per win; one loss (about −₹640) wipes out 35 wins. AUDIT/midday/RESULTS_MIDDAY.md. Trial count now 54.
 
 ## 0e. Pre-registered tests: residual momentum (trial 41) and a breadth market gate (trial 42) (2026-12-01, before any result)
 
@@ -316,6 +319,9 @@ Reusable parts: data download and indicator code only, after review.
 ## 8. Log
 
 Add one entry per decision or test round. Newest first.
+
+- 2026-12-01 — Midday Nifty 50 scalps, 5-minute bars (0f, trials 43-54): **all fail**, dropped. 77% win rate at a 0.1%
+  target, still −₹137 per ₹1 lakh trade; stops, red-open and down-day filters did not help. Trial count 54.
 
 - 2026-12-01 — Residual momentum (trial 41) and breadth gate (trial 42), section 0e: **both fail**, dropped. Each beats
   `final` in one period only (41 in P2, 42 in P3). Owner's "skip recent jumpers" idea not pre-registered: the momentum

@@ -24,6 +24,9 @@ def run(cfg, job, source="all", args=None):
     if job == "invvol":
         from .invvol import run_invvol
         return run_invvol(cfg)
+    if job == "midday":
+        from . import midday
+        return midday.fetch() if source == "fetch" else midday.run()
     if job == "resbreadth":
         from .resmom_breadth import run_resbreadth
         return run_resbreadth(cfg)
@@ -46,7 +49,7 @@ def run(cfg, job, source="all", args=None):
 def main():
     ap = argparse.ArgumentParser(prog="python -m auditor")
     ap.add_argument("--config", default=None)
-    ap.add_argument("job", choices=["fetch", "run", "r2", "r3", "indices", "sipmix", "invvol", "usmix", "jump", "resbreadth"])
+    ap.add_argument("job", choices=["fetch", "run", "r2", "r3", "indices", "sipmix", "invvol", "usmix", "jump", "resbreadth", "midday"])
     ap.add_argument("source", nargs="?", default="all")
     a = ap.parse_args()
     run(load_config(a.config), a.job, a.source, a)

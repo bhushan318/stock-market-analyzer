@@ -29,6 +29,9 @@ First decision at the 2026-11-30 close (recorded by the 12-01 20:30 run). Do NOT
 and Nifty 500 in every period (AUDIT/jump/RESULTS_JUMP.md, `python -m auditor jump`). Trial count 40.
 2026-12-01: residual momentum (trial 41) and breadth gate (trial 42), DECISIONS 0e: both FAIL, each beats `final` in one
 period only (AUDIT/resmom_breadth/, `python -m auditor resbreadth`). Trial count 42. Open: DSR trial-spread method question.
+2026-12-01: midday Nifty 50 scalps on Yahoo 5-minute bars (DECISIONS 0f, trials 43-54): all FAIL, −₹123 to −₹189 per
+₹1 lakh trade despite 47-78% win rates (AUDIT/midday/, `python -m auditor midday fetch|run`; raw bars in data/intraday/).
+Trial count 54. Owner chose 50/50 Motilal Oswal Nifty 500 + Nippon India Momentum 50 (pending: confirm, day, start, platform).
 sipwatch: false "weekly job missed" alert fixed (a never-run job now counts from when the tracker started).
 
 ## Trading switched off (2026-11-29) and how to re-enable it
