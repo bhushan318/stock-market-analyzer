@@ -32,6 +32,11 @@ period only (AUDIT/resmom_breadth/, `python -m auditor resbreadth`). Trial count
 2026-12-01: midday Nifty 50 scalps on Yahoo 5-minute bars (DECISIONS 0f, trials 43-54): all FAIL, −₹123 to −₹189 per
 ₹1 lakh trade despite 47-78% win rates (AUDIT/midday/, `python -m auditor midday fetch|run`; raw bars in data/intraday/).
 Trial count 54. Owner chose 50/50 Motilal Oswal Nifty 500 + Nippon India Momentum 50 (pending: confirm, day, start, platform).
+2026-12-01 (later): trials 55-73 all fail or are parked (never-sell scalps, selected scalps, ORB, RSI(2), the NSE research's
+plain momentum, post-results drift alone / inside `final` / blended). Intraday ideas parked by the owner. Nothing beats `final`.
+**Owner decision 2026-12-01: pause backtesting; let the paper bot run.** Next: run `paper parity` after the first fills,
+watch the weekly paper messages, review after the 2027-11-30 decision (DECISIONS 0b). Still open (owner): SIP details
+(50/50 Motilal Oswal 147625 + Nippon India 152881 to confirm; day, start, platform), Gemini key for a forward news test.
 sipwatch: false "weekly job missed" alert fixed (a never-run job now counts from when the tracker started).
 
 ## Trading switched off (2026-11-29) and how to re-enable it
