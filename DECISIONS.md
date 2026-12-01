@@ -37,9 +37,33 @@ It was *not* adopted, because its margin was within the noise band: the 1-day-de
 **Reopening rule.** Only a genuinely new idea reopens the trading project, and it must go through these steps in order:
 1. Write it down and pre-register it in this file, with its adoption gate, before any test is run.
 2. Judge it with the same edge-probability gate: deflated Sharpe over all trials so far, plus the skeptical Bayesian check; the lower number must be ≥ 80%.
-3. Count every variant tried as a trial. The count started at 36 and only goes up (37 after 0c, 40 after 0d, 42 after 0e, 54 after 0f, 56 after the 0f hold look, 57 after 0g).
+3. Count every variant tried as a trial. The count started at 36 and only goes up (37 after 0c, 40 after 0d, 42 after 0e, 54 after 0f, 56 after the 0f hold look, 57 after 0g, 63 after 0h).
 
 Neighbours, re-tunings and re-runs of ideas already tested are not new ideas. The audited state is tagged `trading-closed-2026-11`.
+
+## 0h. Pre-registered test: pick 10 "growing" Nifty 50 stocks at 12:15 (2026-12-01, trials 58-63, before any result)
+
+Owner: the 0g run used the wrong time (owner meant about 12:00, not 09:15), and only 10-15 chosen stocks should be traded,
+e.g. growing ones, strong sectors or positive news. Positive news cannot be tested on these 60 days (local NSE
+announcements cover November only, 52 Nifty 50 items); a news rule needs an announcement-history fetch first (later).
+Same data as 0f (Yahoo 5-minute bars, today's Nifty 50, 2 Sep - 30 Nov 2026; daily bars for previous closes and trends).
+- **Selection at 12:15, 10 stocks a day, using only data available then:**
+  S1 strong today: top 10 by (12:15 bar open / previous close − 1).
+  S2 rising trend: among stocks whose previous close is above their 20-session average close, top 10 by 20-session return
+     to the previous close (fewer than 10 qualify -> only those).
+  S3 strong sector: sectors (the Nifty 50 list's Industry) ranked by the average S1 return of their stocks; take stocks
+     from the best sector down, each sector's stocks in S1 order, until 10.
+- **Exit X (trade level, as 0f):** every selected stock, ₹1 lakh, buy at the 12:15 open + 0.02%, sell at +0.2% if reached by
+  the 14:10 bar, else at 14:15 − 0.02%; intraday charges. Trials 58 (S1), 59 (S2), 60 (S3).
+- **Exit Y (owner's ₹5 lakh portfolio, as 0g but at 12:15):** 5 slots; free slots buy at the 12:15 open the selected
+  stocks in rule order (not already held); same day sell at +0.2% if any bar from 12:15 to the close reaches it
+  (intraday charges); otherwise held as delivery and sold only at +0.4% on a later day (delivery charges); never at a
+  loss; a run from every start day to 30 Nov. Trials 61 (S1), 62 (S2), 63 (S3).
+- **Monte Carlo (reported, owner wants the median):** X: 10,000 years of 250 days drawn from the 59, 5 random selected
+  trades a day; min / median / max. Y: min / median / max of profit over all start days.
+- **Pass X (all):** average per trade > 0 in both halves of the days, day-bootstrap P(mean > 0) ≥ 99.2% (95% / 6 trials),
+  and Monte Carlo median > 0. **Pass Y (all):** median start-day profit > 0, and above equal-weight buy-and-hold of the 50
+  stocks for ≥ 80% of start days. A pass earns paper trading only. Trial count 63 either way.
 
 ## 0g. Pre-registered test: ₹5 lakh, 5 daily scalps, never sell at a loss (2026-12-01, trial 57, before any result)
 
