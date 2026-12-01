@@ -37,7 +37,7 @@ It was *not* adopted, because its margin was within the noise band: the 1-day-de
 **Reopening rule.** Only a genuinely new idea reopens the trading project, and it must go through these steps in order:
 1. Write it down and pre-register it in this file, with its adoption gate, before any test is run.
 2. Judge it with the same edge-probability gate: deflated Sharpe over all trials so far, plus the skeptical Bayesian check; the lower number must be ≥ 80%.
-3. Count every variant tried as a trial. The count started at 36 and only goes up (37 after 0c, 40 after 0d, 42 after 0e, 54 after 0f).
+3. Count every variant tried as a trial. The count started at 36 and only goes up (37 after 0c, 40 after 0d, 42 after 0e, 54 after 0f, 56 after the 0f hold look).
 
 Neighbours, re-tunings and re-runs of ideas already tested are not new ideas. The audited state is tagged `trading-closed-2026-11`.
 
@@ -319,6 +319,12 @@ Reusable parts: data download and indicator code only, after review.
 ## 8. Log
 
 Add one entry per decision or test round. Newest first.
+
+- 2026-12-01 — Owner's follow-up to 0f: hold the midday misses until they reach the target (descriptive look on the
+  same 59 days, NOT pre-registered; counted as trials 55-56). 96% of misses recovered (62% next day), but a held trade
+  pays delivery charges (~₹238 per ₹1 lakh), so a recovery to +0.1% / +0.2% still nets −₹178 / −₹78, and the 4% still
+  stuck (median −5%) cost more than all wins: −₹84 / −₹62 per trade, with ₹0.6-1.1 crore locked on an average day.
+  Dropped. Trial count 56.
 
 - 2026-12-01 — Midday Nifty 50 scalps, 5-minute bars (0f, trials 43-54): **all fail**, dropped. 77% win rate at a 0.1%
   target, still −₹137 per ₹1 lakh trade; stops, red-open and down-day filters did not help. Trial count 54.
