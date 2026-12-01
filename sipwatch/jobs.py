@@ -242,6 +242,7 @@ def weekly_data(cfg, con, today):
     names = [fund_label(con, F, f["code"]) for f in F if f["code"]]
     s["fund_name"] = " + ".join(names) if names else None
     per, flows, last_dates, dds, lt = [], [], [], [], 0.0
+    s["fund_dd"] = None
     empty = {"tx": [], "last_nav": None, "nav": pd.Series(dtype=float), "realised": [], "lots": []}
     for f in F:
         st = holding_state(cfg, con, code=f["code"]) if f["code"] else empty
@@ -252,7 +253,7 @@ def weekly_data(cfg, con, today):
             flows += fs["flows"]
             last_dates.append(fs["last_date"])
         if len(st["nav"]):
-            dds.append(calc.drawdown_now(st["nav"]))
+            dds.append((calc.drawdown_now(st["nav"]), fund_label(con, F, f["code"])))
         lt += calc.realised_lt_in_fy(st["realised"], calc.fy_of(today))
     if per:
         value = sum(p["value"] for p in per)
@@ -262,7 +263,10 @@ def weekly_data(cfg, con, today):
             s.update({"td_ytd": per[0]["td_ytd"], "td_start": per[0]["td_start"]})
         else:
             s["per_fund"] = [{k: p[k] for k in ("name", "index", "invested", "value", "td_ytd", "td_start")} for p in per]
-    s["fund_dd"] = min(dds) if dds else None
+    if dds:
+        s["fund_dd"], name = min(dds)
+        if len(F) > 1:
+            s["fund_dd_name"] = name
     tri0 = store.tri_series(con, cfg["index"] + " TRI")
     hist = tri0[tri0.index >= "2006-01-01"]
     if len(hist):

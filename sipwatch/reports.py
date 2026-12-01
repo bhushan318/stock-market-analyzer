@@ -35,9 +35,10 @@ def weekly_summary(s):
         L.append("No SIP transactions recorded yet.")
     n = len(s.get("index_falls") or [])
     fall = s.get("fund_dd")
-    L.append(f"Fall from peak now: {pct(fall)}. For context: the Nifty 500 TRI has had {n} falls of 20%+ since 2006, "
+    who = f" ({s['fund_dd_name']}, the deeper of the funds)" if s.get("fund_dd_name") else ""
+    L.append(f"Fall from peak now{who}: {pct(fall)}. For context: the Nifty 500 TRI has had {n} falls of 20%+ since 2006, "
              f"the deepest {s['worst_fall']:.0%} ({s['worst_fall_year']}); the SIP plan continues unchanged."
-             if s.get("worst_fall") is not None else f"Fall from peak now: {pct(fall)}. The SIP plan continues unchanged.")
+             if s.get("worst_fall") is not None else f"Fall from peak now{who}: {pct(fall)}. The SIP plan continues unchanged.")
     left = max(0.0, s["exempt"] - s.get("lt_realised_fy", 0.0))
     L.append(f"Long-term gains realised this FY: {inr(s.get('lt_realised_fy', 0.0))}; tax-free limit left {inr(left)} of {inr(s['exempt'])}.")
     L.append(f"Next instalment: {s.get('next_instalment') or 'not configured'}.")
