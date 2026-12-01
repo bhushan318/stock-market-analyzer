@@ -418,6 +418,10 @@ Reusable parts: data download and indicator code only, after review.
 
 Add one entry per decision or test round. Newest first.
 
+- 2026-12-01 — **Owner parks all intraday / scalping ideas** (0f-0i, incl. the ORB trial-67 lead): they need large
+  capital, live data and fast execution. No 5-minute collection or intraday paper tracking on the Pi. Focus returns to
+  the Pi paper model (momentum swing, section 0b) and the SIP.
+
 - 2026-12-01 — Owner's strategy review (0i): RSI(2) pullback on the Nifty 50 fails (about 4% vs 11% a year). Opening-range
   breakout: 3 of 4 fail; **trial 67 (15-minute breakout, in-play Nifty 50 stocks) passes its pre-registered screen**
   but is market-direction dependent and from one 59-day rising stretch -> paper trading only. Trial count 68.
