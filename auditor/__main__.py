@@ -24,6 +24,9 @@ def run(cfg, job, source="all", args=None):
     if job == "invvol":
         from .invvol import run_invvol
         return run_invvol(cfg)
+    if job == "pead":
+        from .pead import run as run_pead
+        return run_pead(cfg)
     if job == "researchmom":
         from .research_mom import run as run_rm
         return run_rm(cfg)
@@ -64,7 +67,7 @@ def run(cfg, job, source="all", args=None):
 def main():
     ap = argparse.ArgumentParser(prog="python -m auditor")
     ap.add_argument("--config", default=None)
-    ap.add_argument("job", choices=["fetch", "run", "r2", "r3", "indices", "sipmix", "invvol", "usmix", "jump", "resbreadth", "midday", "neverloss", "select10", "orb", "rsi2", "researchmom"])
+    ap.add_argument("job", choices=["fetch", "run", "r2", "r3", "indices", "sipmix", "invvol", "usmix", "jump", "resbreadth", "midday", "neverloss", "select10", "orb", "rsi2", "researchmom", "pead"])
     ap.add_argument("source", nargs="?", default="all")
     a = ap.parse_args()
     run(load_config(a.config), a.job, a.source, a)

@@ -69,6 +69,9 @@ broadcast timestamps, profit in rupees; checked 2026-12-01 without looking at re
 - **Event study (information, no pass role):** market-adjusted return (stock open after filing -> close 21 and 63 sessions
   later, minus Nifty 500 TRI) by rolling SUE decile; top vs bottom decile vs all; halves 2008-2016 / 2017-2026.
 - A pass of 71 or 72/73 = a shadow book in the paper bot only; `final` stays frozen (0b). Trial count 73 either way.
+- **Result (2026-12-01): all three FAIL, dropped.** Event study: best-surprise decile +1.6% vs Nifty 500 over 63 sessions
+  (t 0.6; +2.2% since 2017, t 1.3), nothing over 21. 71 alone 5.5 / 3.2 / 17.2%; 72 final + priority 15.1 / 16.7 / 23.0%
+  (below `final` in every period); 73 blend 12.0 / 13.9 / 20.9%. AUDIT/pead/RESULTS_PEAD.md. Trial count now 73.
 
 ## 0j. Pre-registered comparison: the NSE research's momentum spec vs `final` (2026-12-01, trials 69-70, before any result)
 
@@ -465,6 +468,10 @@ Reusable parts: data download and indicator code only, after review.
 ## 8. Log
 
 Add one entry per decision or test round. Newest first.
+
+- 2026-12-01 — Post-results drift (0k, trials 71-73): **all fail**, dropped. Small, unreliable 3-month drift after the
+  best results; alone it lags Nifty 500 in 2 of 3 periods; as a priority inside `final` or as a 50/50 blend it lowers
+  returns in every period. Trial count 73.
 
 - 2026-12-01 — NSE research review: its #1 (plain 12-1 momentum, top 30) replicated as trials 69-70; neither beats `final`
   (the market switch is the difference in crashes; plain did better 2020-26). PEAD (its #2) is feasible with our filings
