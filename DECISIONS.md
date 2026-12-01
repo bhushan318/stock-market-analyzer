@@ -64,6 +64,9 @@ Same data as 0f (Yahoo 5-minute bars, today's Nifty 50, 2 Sep - 30 Nov 2026; dai
 - **Pass X (all):** average per trade > 0 in both halves of the days, day-bootstrap P(mean > 0) ≥ 99.2% (95% / 6 trials),
   and Monte Carlo median > 0. **Pass Y (all):** median start-day profit > 0, and above equal-weight buy-and-hold of the 50
   stocks for ≥ 80% of start days. A pass earns paper trading only. Trial count 63 either way.
+- **Result (2026-12-01): all 6 FAIL, dropped.** X: −₹108 to −₹151 per trade, Monte Carlo median year −₹1.35 to −₹1.91 lakh.
+  Y: S1 has a positive median (+₹6,777 over start days, 83% of starts in profit) but buy-and-hold of the 50 made a median
+  +₹38,159 and beat it from every start; S2/S3 medians negative. AUDIT/select10/RESULTS_SELECT10.md. Trial count now 63.
 
 ## 0g. Pre-registered test: ₹5 lakh, 5 daily scalps, never sell at a loss (2026-12-01, trial 57, before any result)
 
@@ -378,6 +381,10 @@ Reusable parts: data download and indicator code only, after review.
 ## 8. Log
 
 Add one entry per decision or test round. Newest first.
+
+- 2026-12-01 — 10 "growing" Nifty 50 stocks at 12:15 (0h, trials 58-63): **all fail**, dropped. Selection lifts the
+  average trade only from −₹151 to about −₹110. The ₹5 lakh never-sell portfolio with "strong today" made a median
+  +₹6,777 vs +₹38,159 for holding the same stocks. News rule pending an announcement-history fetch.
 
 - 2026-12-01 — ₹5 lakh, 5 daily scalps, never sell at a loss (0g, trial 57, run on the 60-day 5-minute set at the owner's
   request): **fail**, dropped. Lost from 57 of 58 start days in a rising market; stuck gap-down stocks outweigh capped wins.

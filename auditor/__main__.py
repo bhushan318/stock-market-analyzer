@@ -24,6 +24,9 @@ def run(cfg, job, source="all", args=None):
     if job == "invvol":
         from .invvol import run_invvol
         return run_invvol(cfg)
+    if job == "select10":
+        from .select10 import run as run_s10
+        return run_s10()
     if job == "neverloss":
         from .neverloss import run as run_nl
         return run_nl()
@@ -52,7 +55,7 @@ def run(cfg, job, source="all", args=None):
 def main():
     ap = argparse.ArgumentParser(prog="python -m auditor")
     ap.add_argument("--config", default=None)
-    ap.add_argument("job", choices=["fetch", "run", "r2", "r3", "indices", "sipmix", "invvol", "usmix", "jump", "resbreadth", "midday", "neverloss"])
+    ap.add_argument("job", choices=["fetch", "run", "r2", "r3", "indices", "sipmix", "invvol", "usmix", "jump", "resbreadth", "midday", "neverloss", "select10"])
     ap.add_argument("source", nargs="?", default="all")
     a = ap.parse_args()
     run(load_config(a.config), a.job, a.source, a)
