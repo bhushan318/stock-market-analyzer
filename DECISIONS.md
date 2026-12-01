@@ -37,9 +37,38 @@ It was *not* adopted, because its margin was within the noise band: the 1-day-de
 **Reopening rule.** Only a genuinely new idea reopens the trading project, and it must go through these steps in order:
 1. Write it down and pre-register it in this file, with its adoption gate, before any test is run.
 2. Judge it with the same edge-probability gate: deflated Sharpe over all trials so far, plus the skeptical Bayesian check; the lower number must be ≥ 80%.
-3. Count every variant tried as a trial. The count started at 36 and only goes up (37 after 0c).
+3. Count every variant tried as a trial. The count started at 36 and only goes up (37 after 0c, 40 after 0d).
 
 Neighbours, re-tunings and re-runs of ideas already tested are not new ideas. The audited state is tagged `trading-closed-2026-11`.
+
+## 0d. Pre-registered test: buy after a one-day jump of 5% or more (2026-12-01, trials 38-40, before any result)
+
+The owner saw about 50 NSE stocks rise 5%+ on 2026-12-01 and asked whether buying such stocks *after* the jump works.
+(Owner called it "trial 40"; the count stood at 37, so the primary rule is trial 38 and the two extra holding periods
+are trials 39 and 40.) A new kind of rule, not a variant of `final`.
+- **Universe (point-in-time):** the audit's liquid universe on the signal day: top 500 by 126-day median traded value,
+  60-day median traded value ≥ ₹5 cr, price ≥ ₹50. Thin, SME, penny and surveillance-only stocks are therefore out.
+- **Signal (day i close):** adjusted close-to-close return C[i] / C[i-1] − 1 ≥ +5%, with both closes present.
+- **Buy:** every session is a decision day. Candidates ranked by the day-i return, largest first; buy at the day i+1
+  open (engine retry if locked at the upper circuit). At most 5 positions; budget per buy = previous equity / 5.
+- **Sell:** time exit only. A position is sold at the open after it has been held H sessions. No price stop (earlier
+  tests: stops lose), no market switch, no vetoes, no target: a pure test of the idea.
+- **H = 20 sessions (about one month) is the primary rule (trial 38) and the only one judged.** H = 5 (trial 39) and
+  H = 60 (trial 40) are reported as information; neither can be adopted from this test, even if it looks better.
+- **Same engine as the audit:** ₹1 lakh, 0.15% slippage per side, Zerodha delivery charges, FIFO tax by financial year
+  (STCG 20%, LTCG 12.5% above ₹1.25 lakh), idle cash 6.5%, periods P1 2006-04 → 2012, P2 2013 → 2019, P3 2020 → latest.
+- **Controls:** (1) random: the same rule, but each day's candidate list is replaced by the whole day's universe in
+  random order (same slots, same H); 200 runs per period, seed 3800. (2) Nifty 500 TRI − 0.2% buy-and-hold.
+  (3) Nifty500 Momentum 50 TRI − 0.5% (the gate's benchmark).
+- **Passes only if all three hold for H = 20:**
+  (A) after-tax CAGR above the median random run in each of P1, P2 and P3;
+  (B) after-tax CAGR above Nifty 500 buy-and-hold in each of P1, P2 and P3;
+  (C) the section-0 edge gate vs the Momentum 50 fund (lower of deflated Sharpe over all trials, now 40, and the
+  skeptical Bayesian P(excess > 0)) is ≥ 80%.
+- **If it passes:** a comparison book in the paper bot only; `final` stays frozen (0b); real money still needs section 0.
+- **If it fails:** recorded and dropped. The trial count becomes 40 either way.
+- **Also reported (descriptive, no pass role):** trades per year, win rate, average win / loss, average return per
+  trade before and after charges, charges as % of capital per year, share of signal days with more than 5 signals.
 
 ## 0c. Pre-registered test: inverse-volatility sizing (2026-11-30, trial 37, before any result)
 
