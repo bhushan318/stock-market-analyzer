@@ -37,9 +37,38 @@ It was *not* adopted, because its margin was within the noise band: the 1-day-de
 **Reopening rule.** Only a genuinely new idea reopens the trading project, and it must go through these steps in order:
 1. Write it down and pre-register it in this file, with its adoption gate, before any test is run.
 2. Judge it with the same edge-probability gate: deflated Sharpe over all trials so far, plus the skeptical Bayesian check; the lower number must be ≥ 80%.
-3. Count every variant tried as a trial. The count started at 36 and only goes up (37 after 0c, 40 after 0d, 42 after 0e, 54 after 0f, 56 after the 0f hold look, 57 after 0g, 63 after 0h, 68 after 0i, 70 after 0j).
+3. Count every variant tried as a trial. The count started at 36 and only goes up (37 after 0c, 40 after 0d, 42 after 0e, 54 after 0f, 56 after the 0f hold look, 57 after 0g, 63 after 0h, 68 after 0i, 70 after 0j, 73 after 0k).
 
 Neighbours, re-tunings and re-runs of ideas already tested are not new ideas. The audited state is tagged `trading-closed-2026-11`.
+
+## 0k. Pre-registered test: post-results drift (PEAD), alone and combined with `final` (2026-12-01, trials 71-73, before any returns)
+
+Owner: test the NSE research's #2 idea, and also whether combining it with `final` works better.
+Data: fundamentals.db quarterly results (standalone, quarterly, non-cumulative, one filing per company-quarter, exact NSE
+broadcast timestamps, profit in rupees; checked 2026-12-01 without looking at returns). Universe: audit liquid top 500.
+- **Event:** a quarterly filing with net profit for quarter q and for q−4 (period ends 360-370 days apart). Shares =
+  paid-up capital / face value from that filing, else the latest earlier filing's (none -> event dropped).
+- **Surprise (SUE):** (NP_q − NP_q−4) / market cap, market cap = shares × raw close of the last session BEFORE the filing
+  date. The stock must be in the universe at that session.
+- **Timing:** decision at the close of the last session on or before the filing date; entry at the open of the first
+  session after the filing date (the announcement-day reaction is not traded).
+- **Qualifying event:** SUE ≥ the 90th percentile of SUEs of eligible events filed in the previous 365 days (at least 100
+  events; computed at the decision, no look-ahead).
+- **Trial 71 - PEAD book alone:** ₹1 lakh, 10 slots (equity/10 per buy), qualifying events bought in SUE order, held 63
+  sessions then sold at the next open; no stop, no switch, no vetoes; full slots -> event skipped.
+  Random control: same buy days and counts, random universe stocks, 200 runs per period, seed 4700.
+  **Pass (all):** after-tax CAGR above Nifty 500 TRI − 0.2% and above the random median in each of P1, P2, P3; and the
+  section-0 gate vs the Momentum 50 fund ≥ 80% (N = 73).
+- **Trial 72 - `final` + PEAD priority:** `final` unchanged except the buy order inside its shortlist: stocks with a
+  qualifying event whose entry session falls in the 63 sessions before the decision go first (momentum order among
+  them), then the rest in momentum order. ₹1 lakh.
+- **Trial 73 - blend:** ₹10 lakh = ₹5 lakh in `final` + ₹5 lakh in the PEAD book (two separate books, each taxed on its
+  own, summed), vs `final` with ₹10 lakh.
+- **Pass 72 / 73 (each; all):** after-tax CAGR beats `final` (same capital) by more than the noise band (0.49 / 0.90 /
+  1.07 pts) in each of P1, P2, P3; and the section-0 gate ≥ 80% (N = 73).
+- **Event study (information, no pass role):** market-adjusted return (stock open after filing -> close 21 and 63 sessions
+  later, minus Nifty 500 TRI) by rolling SUE decile; top vs bottom decile vs all; halves 2008-2016 / 2017-2026.
+- A pass of 71 or 72/73 = a shadow book in the paper bot only; `final` stays frozen (0b). Trial count 73 either way.
 
 ## 0j. Pre-registered comparison: the NSE research's momentum spec vs `final` (2026-12-01, trials 69-70, before any result)
 
