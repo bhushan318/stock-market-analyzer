@@ -1,0 +1,10 @@
+[Unit]
+Description=Paper trading of the audit final configuration + 2 shadow books (paper_live.py): top up inputs, replay, Telegram
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/stock-market-analyzer
+ExecStart=%h/stock-market-analyzer/.venv/bin/python -m trader paper run
+TimeoutStartSec=45min

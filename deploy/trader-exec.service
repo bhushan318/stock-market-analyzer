@@ -1,0 +1,10 @@
+[Unit]
+Description=Execution (DRY-RUN unless explicitly unlocked): fills, reconciliation, month-end plan, retries, heartbeat
+Wants=network-online.target
+After=network-online.target trader-paper.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/stock-market-analyzer
+ExecStart=%h/stock-market-analyzer/.venv/bin/python -m trader exec run
+TimeoutStartSec=30min

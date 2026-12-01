@@ -1,0 +1,80 @@
+{
+ "41 residual momentum": {
+  "A_beats_final_by_noise": {
+   "P1": false,
+   "P2": true,
+   "P3": false
+  },
+  "diff_vs_final": {
+   "P1": -0.04670105841028782,
+   "P2": 0.0323237376805916,
+   "P3": -0.06273303840460209
+  },
+  "gate": {
+   "n_trials": 42,
+   "trials_listed": 42,
+   "months": 247,
+   "mean_excess": 0.006771950217650219,
+   "tracking_error": 0.18708961093611495,
+   "ir": 0.036196292160565885,
+   "dsr": 1.30721220002461e-05,
+   "posterior_p_gt_0": 0.528936763383763,
+   "gate": 1.30721220002461e-05
+  },
+  "B_gate_ge_80": false,
+  "random": {
+   "P1": {
+    "median": 0.08191113441694564,
+    "percentile": 0.87
+   },
+   "P2": {
+    "median": 0.06877139341513105,
+    "percentile": 1.0
+   },
+   "P3": {
+    "median": 0.09038693606164372,
+    "percentile": 0.98
+   }
+  },
+  "PASS": false
+ },
+ "42 breadth gate": {
+  "A_beats_final_by_noise": {
+   "P1": false,
+   "P2": false,
+   "P3": true
+  },
+  "diff_vs_final": {
+   "P1": -0.03728287642550043,
+   "P2": -0.03349202458431266,
+   "P3": 0.05308966648252711
+  },
+  "gate": {
+   "n_trials": 42,
+   "trials_listed": 42,
+   "months": 247,
+   "mean_excess": 0.019697967864995548,
+   "tracking_error": 0.19819494654161396,
+   "ir": 0.09938683204952285,
+   "dsr": 4.194048695477237e-05,
+   "posterior_p_gt_0": 0.5716451567087703,
+   "gate": 4.194048695477237e-05
+  },
+  "B_gate_ge_80": false,
+  "random": {
+   "P1": {
+    "median": 0.049480403296698894,
+    "percentile": 0.975
+   },
+   "P2": {
+    "median": 0.07103846114838663,
+    "percentile": 0.99
+   },
+   "P3": {
+    "median": 0.15001886151555233,
+    "percentile": 1.0
+   }
+  },
+  "PASS": false
+ }
+}

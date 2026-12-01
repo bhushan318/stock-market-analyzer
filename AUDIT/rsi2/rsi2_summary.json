@@ -1,0 +1,12 @@
+{
+ "PASS": false,
+ "niftybees_check": {
+  "from": "2021-01-01",
+  "to": "2026-11-26",
+  "rsi2_cagr_after_tax": 0.0336810469459754,
+  "buy_hold_cagr_after_tax": 0.1220464934129546,
+  "trades": 51,
+  "in_market": 0.14432284541723667,
+  "price_jumps_gt_15pct": 0
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "r3_3": {
+  "best_n_on_P1P2": 10,
+  "best_n_P1P2_min": 0.1385439884925661,
+  "exits_beating_base_on_P1P2": [
+   "ii rank exit only, no stop",
+   "iii rank exit + 2.5 x ATR(20) stop"
+  ],
+  "pick_on_P1P2": "10 positions + ii rank exit only, no stop",
+  "pick_on_P1P2P3_round2": "10 positions + ii rank exit only, no stop",
+  "same_choice": true,
+  "pick_P1P2": [
+   0.159519845421072,
+   0.20854188466320434
+  ],
+  "pick_P3": 0.23077889616291536,
+  "fund_P3": 0.18908604575010735,
+  "pick_P3_rank_of_candidates": 2,
+  "n_candidates": 8,
+  "pick_lead_over_median_candidate_P1P2": 0.038601807720189174,
+  "pick_lead_over_median_candidate_P3": 0.06391078540115369
+ },
+ "r3_2_safety_net_chosen": false,
+ "r3_1_checks_below_fund": [
+  "12 start months: worst (P3)",
+  "hold rank 30 (P2)",
+  "hold rank 50 (P2)",
+  "positions 12 (P3)"
+ ],
+ "q11": {
+  "b": {
+   "xirr_within_1pt_all_periods": false,
+   "p1_dd_cut_points": 31.086818407714222,
+   "adopted": false
+  },
+  "c": {
+   "xirr_within_1pt_all_periods": true,
+   "p1_dd_cut_points": 6.582336634582619,
+   "adopted": false
+  }
+ },
+ "q12_adopt::dip": false,
+ "q12_adopt::limit": false,
+ "q12_adopt::split": true,
+ "q12_final_decision": {
+  "split_passes_q12_rule": true,
+  "decisions_rule4_delay_check": "fails (P2 20.0 vs 20.0, P3 24.0 vs 24.2, full 19.5 vs 19.8)",
+  "avg_entry_vs_base_pct": "+0.07 to +0.20 (not better)",
+  "marginal_limit_touches": 0.124,
+  "adopted": false
+ },
+ "q15a": {
+  "best_rule_5_5": "shortlist 25 / 20-day vol < shortlist median",
+  "best_rule_min_p_P1P3": 0.5367063492063492,
+  "build_portfolio": false
+ },
+ "q15b_adopt::trailing 20% from highest close, no rank exit": false,
+ "q15b_adopt::trailing 30% from highest close, no rank exit": false,
+ "q15b_adopt::trailing 40% from highest close, no rank exit": false,
+ "q10_use_fund_features": true,
+ "q10_hindsight_best": "b LightGBM"
+}

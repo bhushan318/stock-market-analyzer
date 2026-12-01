@@ -1,0 +1,22 @@
+Loading cached audit inputs ...
+Q10 ML ranking (fundamental features: False) ...
+  panel: 6066 rows, 250 dates (23s)
+  real models done (36s); past-best picks: {np.int32(2012): 'c', np.int32(2013): 'a', np.int32(2014): 'a', np.int32(2015): 'a', np.int32(2016): 'a', np.int32(2017): 'a', np.int32(2018): 'a', np.int32(2019): 'a', np.int32(2020): 'a', np.int32(2021): 'a', np.int32(2022): 'a', np.int32(2023): 'a', np.int32(2024): 'a', np.int32(2025): 'a', np.int32(2026): 'a'}
+  shuffle 1/5 (49s)
+  shuffle 2/5 (62s)
+  shuffle 3/5 (74s)
+  shuffle 4/5 (86s)
+  shuffle 5/5 (98s)
+  a random forest: IC +0.052 (shuffled +0.007, t 2.2; momentum +0.018, t vs mom 1.4)
+  b LightGBM: IC +0.045 (shuffled -0.010, t 3.0; momentum +0.018, t vs mom 1.2)
+  c ridge: IC +0.034 (shuffled +0.008, t 1.2; momentum +0.018, t vs mom 0.7)
+  d average of a-c: IC +0.050 (shuffled +0.002, t 2.4; momentum +0.018, t vs mom 1.4)
+  e past-best: IC +0.048 (shuffled +nan, t nan; momentum +0.018, t vs mom 1.3)
+  final configuration (momentum order): P1 +30.3%, P2 +20.9%, P3 +23.1%, full +23.7%
+  a random forest: P1 +18.9%, P2 +18.9%, P3 +23.1%, full +21.2%
+  b LightGBM: P1 +11.9%, P2 +17.9%, P3 +22.0%, full +19.8%
+  c ridge: P1 +17.3%, P2 +18.5%, P3 +19.7%, full +19.7%
+  d average of a-c: P1 +16.4%, P2 +17.2%, P3 +20.9%, full +19.9%
+  e past-best: P1 +17.3%, P2 +18.9%, P3 +23.1%, full +21.2%
+  [Q10 106s]
+[q10nofund done in 1.8 min]
