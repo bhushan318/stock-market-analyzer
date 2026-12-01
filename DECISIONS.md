@@ -72,7 +72,13 @@ P2 2013 → 2019, P3 2020 → latest, point-in-time liquid top 500.
   (seed 4100), time in cash (trial 42), overlap of holdings with `final` (trial 41).
 - **If one passes:** a comparison book in the paper bot only; `final` stays frozen (0b); real money still needs section 0.
 - **If it fails:** recorded and dropped. The trial count becomes 42 either way.
-- **Not run yet**: the owner gives the go-ahead to run after reading these rules.
+- Owner gave the go-ahead on 2026-12-01 after reading these rules.
+- **Result (2026-12-01): both FAIL, dropped.** vs `final` (16.0 / 20.9 / 23.1%): residual momentum 11.3 / 24.1 / 16.8%,
+  breadth gate 12.2 / 17.5 / 28.4% after tax (P1/P2/P3); each wins one period only. Bayesian P(excess > 0) 53% / 57%.
+  AUDIT/resmom_breadth/RESULTS_RESMOM_BREADTH.md. Trial count now 42.
+- **Open method question (owner):** the deflated Sharpe's trial spread now includes the jump trials 38-40 (−22 to −41
+  pts/yr), which pushed both DSRs to 0% (14% / 21% without them). Verdicts unchanged; decide before the next gate
+  whether only same-family trials enter the spread (N stays the full count either way).
 
 ## 0d. Pre-registered test: buy after a one-day jump of 5% or more (2026-12-01, trials 38-40, before any result)
 
@@ -284,6 +290,10 @@ Reusable parts: data download and indicator code only, after review.
 ## 8. Log
 
 Add one entry per decision or test round. Newest first.
+
+- 2026-12-01 — Residual momentum (trial 41) and breadth gate (trial 42), section 0e: **both fail**, dropped. Each beats
+  `final` in one period only (41 in P2, 42 in P3). Owner's "skip recent jumpers" idea not pre-registered: the momentum
+  score already skips the last month, and Q12 (entry timing) covered the close cousin. Trial count 42.
 
 - 2026-12-01 — Buy after a one-day jump of 5%+ (0d, trials 38-40): **fail**, dropped. Jumpers give back part of the
   jump within days and lose to random stocks from the same universe in every period; short holds are eaten by charges.
