@@ -63,6 +63,15 @@ for as long as it takes. Question: how often is all the money stuck, and what is
   worst fall of the marked value, longest-held position, losses still open at the end; vs ₹5 lakh in Nifty 500 TRI − 0.2%.
 - **Pass (all):** beats Nifty 500 buy-and-hold (both before tax) in ≥ 80% of 3-year windows, AND its worst 3-year window is
   no worse than Nifty 500's worst. If it passes: paper trading only. Trial count 57 either way.
+- **AMENDED 2026-12-01 at the owner's request, before any run** (owner: 2006-2026 charges and markets are too different):
+  the data, windows and pass rule above are REPLACED by:
+  - Data: the 0f set (Yahoo 5-minute bars, today's Nifty 50, complete days 2 Sep - 30 Nov 2026), turned into daily
+    open (first bar), high (max), close (last bar); previous close from Yahoo daily bars. Buy at the 09:15 open (owner:
+    "at the start of day"). Steps (1)-(3), targets, charges and never-sell-at-a-loss unchanged.
+  - Windows: a run starting on every trading day, each to 30 Nov; "worst case" = the worst of these starts.
+  - Benchmark: ₹5 lakh split equally across the same 50 stocks at the start day's open, held to 30 Nov.
+  - Pass (all): ends above the benchmark (both before tax) for ≥ 80% of start days, AND its worst start is no worse
+    than the benchmark's worst start. 60 days is a screen only: a pass earns paper trading, never real money.
 
 ## 0f. Pre-registered screen: midday intraday scalps on Nifty 50, 5-minute bars (2026-12-01, trials 43-54, before any data download)
 
