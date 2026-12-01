@@ -37,9 +37,39 @@ It was *not* adopted, because its margin was within the noise band: the 1-day-de
 **Reopening rule.** Only a genuinely new idea reopens the trading project, and it must go through these steps in order:
 1. Write it down and pre-register it in this file, with its adoption gate, before any test is run.
 2. Judge it with the same edge-probability gate: deflated Sharpe over all trials so far, plus the skeptical Bayesian check; the lower number must be ≥ 80%.
-3. Count every variant tried as a trial. The count started at 36 and only goes up (37 after 0c, 40 after 0d, 42 after 0e, 54 after 0f, 56 after the 0f hold look, 57 after 0g, 63 after 0h).
+3. Count every variant tried as a trial. The count started at 36 and only goes up (37 after 0c, 40 after 0d, 42 after 0e, 54 after 0f, 56 after the 0f hold look, 57 after 0g, 63 after 0h, 68 after 0i).
 
 Neighbours, re-tunings and re-runs of ideas already tested are not new ideas. The audited state is tagged `trading-closed-2026-11`.
+
+## 0i. Pre-registered tests from the owner's strategy review (2026-12-01, trials 64-68, before any result)
+
+**Trials 64-67: opening-range breakout (ORB), long only, Nifty 50, 0f data** (Yahoo 5-minute bars, 2 Sep - 30 Nov 2026).
+- A "first candle" (as the US ORB paper, long side only): if the 09:15 bar closes above its open, buy at the 09:20 bar's
+  open + 0.02%; stop = the 09:15 bar's low; otherwise exit at the day's last bar close − 0.02%. A red first bar = no trade.
+- B "15-minute range": range = high/low of the 09:15-09:25 bars. From the 09:30 bar to the 14:30 bar, the first bar whose
+  high exceeds the range high buys at max(range high, bar open) + 0.02%; stop = range low (if the entry bar's low also
+  reaches it, the trade is stopped in that bar); otherwise exit at the last bar close − 0.02%. One trade per stock-day.
+- Stop exits at the stop price − 0.02% (a gap below the stop fills at that bar's open − 0.02%).
+- Universe: (i) all 50 -> trials 64 (A), 65 (B); (ii) "in play": the 10 stocks with the highest relative volume of the
+  opening bars (A: 09:15 bar; B: 09:15-09:25) vs their average over the previous 10 sessions, relative volume > 1 ->
+  trials 66 (A), 67 (B). The first 10 days cannot be used for (ii).
+- ₹1 lakh per trade, Zerodha intraday charges (0f), before tax. Information only: stop slippage 0.10%.
+- Pass (each; all): average per trade > 0 in both halves of the days; day-bootstrap P(mean > 0) ≥ 98.75% (95% / 4);
+  Monte Carlo median year > 0 (10,000 years of 250 days, up to 5 random trades a day). A pass = paper trading only.
+
+**Trial 68: RSI(2) pullback on the Nifty 50, 2006-2026.**
+- Series: Nifty 50 TRI (indices.db) − 0.10%/yr (NIFTYBEES-like cost). RSI(2) = Wilder RSI over 2 closes.
+- At the close of day t: if out of the market, RSI(2) < 10 and close > its 200-day average -> buy at the close of t+1.
+  If in: close > its 5-day average, or 10 sessions held -> sell at the close of t+1. All capital in or out; ₹1 lakh.
+- Out of the market: liquid fund at 6.5%/yr, taxed yearly at 30%.
+- ETF charges: STT 0.001% on sells (equity-fund units), stamp 0.015% on buys, NSE 0.00297% + SEBI + GST, ₹15.93 DP per
+  sell, slippage 0.03% per side. Information only: STT 0.1% each side (share rate).
+- Tax: FIFO by financial year; held ≤ 1 year = 20%, losses carried forward 8 years; end value after liquidation tax.
+- Benchmark: buy-and-hold of the same series, LTCG 12.5% above ₹1.25 lakh at the end. Periods P1 2006-04 → 2012,
+  P2 2013 → 2019, P3 2020 → latest.
+- Pass: after-tax CAGR ≥ buy-and-hold after tax in each of P1, P2 and P3. Also reported: time in market, worst fall,
+  trades, win rate. Check (information): 2020-2026 on real NIFTYBEES prices (market.db) with fills at the next open.
+- Trial count becomes 68 either way.
 
 ## 0h. Pre-registered test: pick 10 "growing" Nifty 50 stocks at 12:15 (2026-12-01, trials 58-63, before any result)
 
