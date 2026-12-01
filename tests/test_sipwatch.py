@@ -138,6 +138,9 @@ def test_stale_and_fetch_and_facts_and_jobs():
     now = datetime(2026, 11, 30, 9)
     assert A.job_missed("daily", now - timedelta(hours=10), now, 26) == []
     assert A.job_missed("daily", now - timedelta(hours=30), now, 26)[0].kind == "job"
+    # never run yet: not late until max_hours after the tracker started (the weekly job waits for its first Saturday)
+    assert A.job_missed("weekly", None, now, 192, since=now - timedelta(days=2)) == []
+    assert A.job_missed("weekly", None, now, 192, since=now - timedelta(days=9))[0].kind == "job"
 
 
 def test_disk_rule():

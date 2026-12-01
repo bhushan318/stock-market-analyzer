@@ -70,8 +70,10 @@ def facts_old(as_of, today, max_days=40):
     return []
 
 
-def job_missed(name, last_ok, now, max_hours):
-    if last_ok is None or (now - last_ok).total_seconds() > max_hours * 3600:
+def job_missed(name, last_ok, now, max_hours, since=None):
+    """since: when the tracker started; a job that has never run is only late once max_hours have passed since then."""
+    ref = last_ok or since
+    if ref is None or (now - ref).total_seconds() > max_hours * 3600:
         return [Alert(f"job:{name}", "job", f"JOB: '{name}' has not completed since {last_ok or 'never'} (expected every "
                       f"{max_hours} h). Check: systemctl --user status sipwatch-{name}.timer")]
     return []

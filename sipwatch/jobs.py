@@ -131,8 +131,11 @@ def daily(cfg, con, now=None, send=S.telegram, fetch=True):
     has_lt = any((today - l.date).days > cfg["tax"]["lt_days"] for l in st["lots"])
     hw = A.harvest_window(today, has_lt)
     found += hw
-    found += A.job_missed("weekly", store.job_last_ok(con, "weekly"), now, 8 * 24) if store.job_last_ok(con, "daily") else []
-    found += A.job_missed("disk", store.job_last_ok(con, "disk"), now, 2) if store.job_last_ok(con, "daily") else []
+    if store.job_last_ok(con, "started") is None:
+        store.job_ok(con, "started")                         # first run of this check: count missed jobs from now
+    started = store.job_last_ok(con, "started")
+    found += A.job_missed("weekly", store.job_last_ok(con, "weekly"), now, 8 * 24, since=started)
+    found += A.job_missed("disk", store.job_last_ok(con, "disk"), now, 2, since=started)
     if len(cfg["targets"]) >= 2 and not store.job_last_ok(con, f"rebalance:{today:%Y-%m}"):
         found += A.rebalance(calc.drift(cfg.get("values") or {}, cfg["targets"]))
         store.job_ok(con, f"rebalance:{today:%Y-%m}")
