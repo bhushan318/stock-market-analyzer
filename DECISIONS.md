@@ -37,9 +37,24 @@ It was *not* adopted, because its margin was within the noise band: the 1-day-de
 **Reopening rule.** Only a genuinely new idea reopens the trading project, and it must go through these steps in order:
 1. Write it down and pre-register it in this file, with its adoption gate, before any test is run.
 2. Judge it with the same edge-probability gate: deflated Sharpe over all trials so far, plus the skeptical Bayesian check; the lower number must be ≥ 80%.
-3. Count every variant tried as a trial. The count started at 36 and only goes up (37 after 0c, 40 after 0d, 42 after 0e, 54 after 0f, 56 after the 0f hold look, 57 after 0g, 63 after 0h, 68 after 0i).
+3. Count every variant tried as a trial. The count started at 36 and only goes up (37 after 0c, 40 after 0d, 42 after 0e, 54 after 0f, 56 after the 0f hold look, 57 after 0g, 63 after 0h, 68 after 0i, 70 after 0j).
 
 Neighbours, re-tunings and re-runs of ideas already tested are not new ideas. The audited state is tagged `trading-closed-2026-11`.
+
+## 0j. Pre-registered comparison: the NSE research's momentum spec vs `final` (2026-12-01, trials 69-70, before any result)
+
+Owner shared an NSE-specific research review; its #1 recommendation is plain long-only cross-sectional momentum.
+Replicated exactly as written there, to see how it differs from `final`:
+- Rank the point-in-time liquid top 500 monthly by 12-1 month total return (skip the latest month; adjusted closes).
+- Hold the top 30, equal weight; monthly full rebalance (sell anything that leaves the top 30); no stop, no market switch,
+  no vetoes, no sector cap, no trend or 52-week-high filter. Trial 69: relative ranking only. Trial 70: the same, but
+  only stocks with a positive 12-1 return ("absolute strength", Sehgal et al. 2025).
+- ₹10 lakh (30 positions at ₹1 lakh would distort the flat DP charge); `final` re-run at ₹10 lakh for a fair comparison.
+  Same engine, costs, tax, periods P1/P2/P3/full.
+- Benchmarks (reported): Nifty200 Momentum 30 TRI − 0.5% (the research's benchmark), Nifty500 Momentum 50 TRI − 0.5%,
+  Nifty 500 TRI − 0.2%.
+- These are comparisons, not candidates; adoption would still need: beat `final` by more than the noise band in every
+  period, then the section-0 gate. Trial count becomes 70 either way.
 
 ## 0i. Pre-registered tests from the owner's strategy review (2026-12-01, trials 64-68, before any result)
 
