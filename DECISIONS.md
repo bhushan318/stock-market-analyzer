@@ -67,6 +67,9 @@ are trials 39 and 40.) A new kind of rule, not a variant of `final`.
   skeptical Bayesian P(excess > 0)) is ≥ 80%.
 - **If it passes:** a comparison book in the paper bot only; `final` stays frozen (0b); real money still needs section 0.
 - **If it fails:** recorded and dropped. The trial count becomes 40 either way.
+- **Result (2026-12-01): FAIL, dropped.** H = 20: −10.2 / −15.6 / +4.4% after tax (P1/P2/P3) vs random median −5.5 / −1.5
+  / +8.4% and Nifty 500 +8.3 / +12.0 / +14.4%; edge gate ≈ 0%. H = 5 and 60 also lose to random and the index.
+  AUDIT/jump/RESULTS_JUMP.md. Trial count now 40.
 - **Also reported (descriptive, no pass role):** trades per year, win rate, average win / loss, average return per
   trade before and after charges, charges as % of capital per year, share of signal days with more than 5 signals.
 
@@ -248,6 +251,10 @@ Reusable parts: data download and indicator code only, after review.
 ## 8. Log
 
 Add one entry per decision or test round. Newest first.
+
+- 2026-12-01 — Buy after a one-day jump of 5%+ (0d, trials 38-40): **fail**, dropped. Jumpers give back part of the
+  jump within days and lose to random stocks from the same universe in every period; short holds are eaten by charges.
+  Trial count 40. Residual momentum and the breadth gate were proposed but are NOT pre-registered (owner has not approved).
 
 - 2026-11-30 — Inverse-volatility sizing (0c, trial 37): **fail**, dropped. Near-identical returns, falls 0.5-1.9 pts
   smaller vs the 4 required. Other outside-review ideas declined by the owner (F&O-ban exit, faster crash exit, 200-day
