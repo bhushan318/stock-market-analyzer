@@ -55,6 +55,10 @@ Replicated exactly as written there, to see how it differs from `final`:
   Nifty 500 TRI − 0.2%.
 - These are comparisons, not candidates; adoption would still need: beat `final` by more than the noise band in every
   period, then the section-0 gate. Trial count becomes 70 either way.
+- **Result (2026-12-01):** neither beats `final` (69: −15.8 / −7.2 / +5.5 pts; 70: −19.1 / −7.2 / +5.5). Without the market
+  switch the plain spec fell 79% in 2008; it did better in 2020-26. AUDIT/research_mom/RESULTS_RESEARCH_MOM.md. Trial count 70.
+- **Data check for PEAD (coverage only, no returns looked at):** quarterly net profit with exact filing timestamps exists
+  for 62-94% of the liquid universe per quarter (2008-2026; universe 127-485 stocks), year-ago quarter included.
 
 ## 0i. Pre-registered tests from the owner's strategy review (2026-12-01, trials 64-68, before any result)
 
@@ -432,6 +436,10 @@ Reusable parts: data download and indicator code only, after review.
 ## 8. Log
 
 Add one entry per decision or test round. Newest first.
+
+- 2026-12-01 — NSE research review: its #1 (plain 12-1 momentum, top 30) replicated as trials 69-70; neither beats `final`
+  (the market switch is the difference in crashes; plain did better 2020-26). PEAD (its #2) is feasible with our filings
+  data (62-94% coverage, exact timestamps) - candidate for the next pre-registered test, owner to decide. Trial count 70.
 
 - 2026-12-01 — **Owner parks all intraday / scalping ideas** (0f-0i, incl. the ORB trial-67 lead): they need large
   capital, live data and fast execution. No 5-minute collection or intraday paper tracking on the Pi. Focus returns to
