@@ -37,9 +37,42 @@ It was *not* adopted, because its margin was within the noise band: the 1-day-de
 **Reopening rule.** Only a genuinely new idea reopens the trading project, and it must go through these steps in order:
 1. Write it down and pre-register it in this file, with its adoption gate, before any test is run.
 2. Judge it with the same edge-probability gate: deflated Sharpe over all trials so far, plus the skeptical Bayesian check; the lower number must be ≥ 80%.
-3. Count every variant tried as a trial. The count started at 36 and only goes up (37 after 0c, 40 after 0d).
+3. Count every variant tried as a trial. The count started at 36 and only goes up (37 after 0c, 40 after 0d, 42 after 0e).
 
 Neighbours, re-tunings and re-runs of ideas already tested are not new ideas. The audited state is tagged `trading-closed-2026-11`.
+
+## 0e. Pre-registered tests: residual momentum (trial 41) and a breadth market gate (trial 42) (2026-12-01, before any result)
+
+Owner approved both on 2026-12-01. Each is ONE fixed variant of `final`, tested separately (never combined in this test).
+`final` = 10 positions, shortlist 25, sell at momentum rank > 40, no stop, vetoes, market switch (Nifty 500 vs its
+200-day average, 2% buffer), monthly, momentum order (mode A). Same engine, costs, tax, ₹1 lakh, periods P1 2006-04 → 2012,
+P2 2013 → 2019, P3 2020 → latest, point-in-time liquid top 500.
+
+**Trial 41: residual momentum** (ranks stocks on the part of their return the market does not explain).
+- Monthly blocks of 21 sessions ending at the decision close: R_k = C[i−21k] / C[i−21(k+1)] − 1 for k = 0…35 (adjusted
+  closes), and the same blocks M_k for the Nifty 500 TRI. Market only, no sectors (sector labels leaked in Q10).
+- Beta and alpha by least squares of R_k on M_k over all valid k ≤ 35, at least 12 valid blocks (else no score).
+- Residuals e_k = R_k − alpha − beta × M_k. Score = mean(e_1…e_11) / std(e_1…e_11) (k = 0, the last month, skipped as now).
+- The score replaces the momentum score everywhere in `final`: z-scored across the universe, used for rank, shortlist and
+  the hold/sell rank. Eligibility filters (close > 200-day average, within 25% of the 52-week high), vetoes, switch,
+  sizing and exits unchanged.
+
+**Trial 42: breadth gate** (replaces the 200-day market switch).
+- Breadth B_i = share of the day-i universe whose close is above its own 50-day average (at least 40 closes in the window).
+- Smoothed: S_i = mean of B over the last 5 sessions. Gate turns OFF (no new buys; holdings keep the normal rank exits,
+  exactly as the switch works now) when S_i < 40%; back ON when S_i > 50%. Starts ON.
+- Everything else as `final`. India VIX is not used (no history in our database).
+
+**Pass rule (each trial separately, all must hold):**
+- (A) after-tax CAGR beats `final` by more than the noise band in each of P1, P2 and P3 (0.49 / 0.90 / 1.07 points,
+  section 0 rule);
+- (B) the section-0 edge gate vs the Momentum 50 fund (lower of deflated Sharpe over all trials, now 42, and the
+  skeptical Bayesian P(excess > 0)) is ≥ 80%.
+- Also reported (no pass role): worst fall, worst year, percentile vs 200 random portfolios under the same rules
+  (seed 4100), time in cash (trial 42), overlap of holdings with `final` (trial 41).
+- **If one passes:** a comparison book in the paper bot only; `final` stays frozen (0b); real money still needs section 0.
+- **If it fails:** recorded and dropped. The trial count becomes 42 either way.
+- **Not run yet**: the owner gives the go-ahead to run after reading these rules.
 
 ## 0d. Pre-registered test: buy after a one-day jump of 5% or more (2026-12-01, trials 38-40, before any result)
 
