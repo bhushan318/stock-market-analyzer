@@ -37,9 +37,24 @@ It was *not* adopted, because its margin was within the noise band: the 1-day-de
 **Reopening rule.** Only a genuinely new idea reopens the trading project, and it must go through these steps in order:
 1. Write it down and pre-register it in this file, with its adoption gate, before any test is run.
 2. Judge it with the same edge-probability gate: deflated Sharpe over all trials so far, plus the skeptical Bayesian check; the lower number must be ≥ 80%.
-3. Count every variant tried as a trial. The count started at 36 and only goes up (37 after 0c, 40 after 0d, 42 after 0e, 54 after 0f, 56 after the 0f hold look, 57 after 0g, 63 after 0h, 68 after 0i, 70 after 0j, 73 after 0k).
+3. Count every variant tried as a trial. The count started at 36 and only goes up (37 after 0c, 40 after 0d, 42 after 0e, 54 after 0f, 56 after the 0f hold look, 57 after 0g, 63 after 0h, 68 after 0i, 70 after 0j, 73 after 0k, 75 after 0m).
 
 Neighbours, re-tunings and re-runs of ideas already tested are not new ideas. The audited state is tagged `trading-closed-2026-11`.
+
+## 0m. Pre-registered test: tighter stop-loss on `final` (2026-12-06, trials 74-75, before any returns)
+
+Owner: "cut the losses early - instead of 15% what if we make it 7.5%". Earlier evidence (round 2 Q5, round 3 R3.2,
+trailing stops): −15%, −30% and 20-40% trailing stops all lost to the rank-only exit; −7.5% / −10% were never run.
+- **Variants:** `final` unchanged (10 positions, shortlist 25, sell at momentum rank > 40, vetoes, 2% market switch,
+  monthly) plus a fixed stop from the buy price: **trial 74 = −7.5%**, **trial 75 = −10%** (the curve between 7.5 and the
+  tested 15). Engine rule as before: a close ≤ buy price × (1 − stop) sells at the next open (slippage and charges as
+  in rounds 1-3). A stopped stock can be bought again at a later month-end if it ranks.
+- **Periods / costs / tax:** round-2 periods P1 2006-12, P2 2013-19, P3 2020-now and full; after Zerodha charges, 20%
+  STCG; survivorship: liquid top 500 point-in-time panel.
+- **Pass:** a variant replaces the rank-only exit only if its after-tax CAGR beats `final` in **each** of P1, P2, P3.
+  Also reported, not deciding: max drawdown, worst year, number of stop exits, win rate, average win / loss, and the
+  Nifty500 Momentum 50 TRI fund (−0.5%) for reference.
+- `python -m auditor stops` -> AUDIT/stops/. Trial count 73 -> 75.
 
 ## 0l. SIP set up (owner's decision, 2026-12-01)
 
