@@ -42,6 +42,36 @@ def io_errors(dmesg_text, uptime_s, window_s=86400):
     return hits
 
 
+def is_mounted(point, mounts_text):
+    """True if `point` is a mount point in /proc/mounts text."""
+    return any(len(f) >= 2 and f[1] == point.rstrip("/") for f in (l.split() for l in mounts_text.splitlines()))
+
+
+def remount(items, mounts_text=None, exists=os.path.exists, run=subprocess.run):
+    """After a replug: for each {mount, image}, if the mount point is not mounted but its image file is back (reading the
+    path wakes the disk's automount), run `sudo -n mount <point>`. sudo -n never prompts; the Pi's sudoers rule
+    /etc/sudoers.d/020_sma-mount allows exactly this command. -> list of (point, ok, message)."""
+    if not items:
+        return []
+    if mounts_text is None:
+        try:
+            mounts_text = open("/proc/mounts").read()
+        except OSError:
+            return []
+    out = []
+    for it in items:
+        point, image = it["mount"], it["image"]
+        if is_mounted(point, mounts_text) or not exists(image):
+            continue
+        try:
+            r = run(["sudo", "-n", "/usr/bin/mount", point], capture_output=True, text=True, timeout=60)
+            ok, msg = r.returncode == 0, (r.stderr or r.stdout or "").strip()[:200]
+        except (OSError, subprocess.SubprocessError) as e:
+            ok, msg = False, str(e)[:200]
+        out.append((point, ok, msg))
+    return out
+
+
 def check(paths):
     """paths: [{path, write_test}] -> list of check dicts for alerts.disk."""
     try:

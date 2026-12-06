@@ -28,6 +28,7 @@ DEFAULTS = {
     "alerts": {"sip_grace_days": 5, "track_margin": 0.003, "disk_min_free": 0.10, "facts_max_age_days": 40,
                "stale_business_days": 2, "repeat_hours": 24, "disk_repeat_hours": 6},
     "data_paths": [],
+    "remount": [],             # [{mount, image}]: remount a loop image after the disk is replugged (needs a sudoers rule)
 }
 
 

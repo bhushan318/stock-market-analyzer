@@ -213,6 +213,10 @@ def heartbeat(cfg, con, today):
 
 def disk_job(cfg, con, now=None, send=S.telegram):
     now = now or datetime.now()
+    for point, ok, msg in D.remount(cfg.get("remount") or []):     # disk replugged: bring the data image back first
+        send(f"DISK: {point} was not mounted; the disk is back and it was remounted automatically at {now:%d %b %H:%M}. "
+             f"Jobs that ran while it was missing may need a catch-up." if ok else
+             f"DISK: {point} is not mounted and the automatic remount failed: {msg}. Run: sudo mount {point}")
     found = A.disk(D.check(cfg["data_paths"]), cfg["alerts"]["disk_min_free"])
     last = store.job_last_ok(con, "daily")
     if last is not None:

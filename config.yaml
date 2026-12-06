@@ -128,6 +128,8 @@ sip:                           # SIP tracker (python -m sipwatch; sipwatch/READM
     - {path: "~/.sipwatch", write_test: true}
     - {path: /mnt/sma/sma-data, write_test: true}
     - {path: /mnt/ehd, write_test: false}
+  remount:                     # after a replug the disk timer remounts this (sudoers rule /etc/sudoers.d/020_sma-mount)
+    - {mount: /mnt/sma, image: /mnt/ehd/pi-data/sma.img}
 
 trading:                       # PROJECT CLOSED 2026-11-29 (edge-probability gate 31% < 80%; DECISIONS.md "Final decision").
   enabled: false               # false = paper bot (paper run/init) and execution (exec run/listen/kite-check) refuse to run.

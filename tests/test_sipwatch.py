@@ -272,6 +272,25 @@ def test_process_alerts_dedupes_repeats_and_resolves():
     assert store.open_alerts(con) == []
 
 
+def test_disk_remount():
+    mounts = "/dev/sda2 / ext4 rw 0 0\n/dev/loop1 /mnt/sma ext4 rw,noatime 0 0\n"
+    calls = []
+
+    class R:
+        returncode, stdout, stderr = 0, "", ""
+
+    def run(cmd, **kw):
+        calls.append(cmd)
+        return R()
+    items = [{"mount": "/mnt/sma", "image": "/img"}]
+    assert D.remount(items, mounts, exists=lambda p: True, run=run) == [] and not calls        # already mounted
+    assert D.remount(items, "/dev/sda2 / ext4 rw 0 0\n", exists=lambda p: False, run=run) == []  # disk still away
+    assert D.remount(items, "/dev/sda2 / ext4 rw 0 0\n", exists=lambda p: True, run=run) == [("/mnt/sma", True, "")]
+    assert calls == [["sudo", "-n", "/usr/bin/mount", "/mnt/sma"]]
+    R.returncode, R.stderr = 1, "sudo: a password is required"
+    assert D.remount(items, "", exists=lambda p: True, run=run)[0][1] is False
+
+
 def test_disk_parsing():
     mounts = "/dev/sdb2 / ext4 rw,noatime 0 0\n/dev/loop1 /mnt/sma ext4 rw,noatime,emergency_ro 0 0\n" \
              "/dev/sda1 /mnt/ehd exfat ro,relatime 0 0\n"
