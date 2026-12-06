@@ -1,0 +1,3 @@
+# Extra dependencies for the SIP tracker's CAS (PDF statement) import only. Everything else uses requirements-trader.txt.
+pypdf==6.1.1
+cryptography==46.0.3

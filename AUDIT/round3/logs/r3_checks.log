@@ -1,0 +1,30 @@
+Loading cached audit inputs ...
+R3.2 no-stop risk ...
+  R3.2 final: rank exit only: P1 +16.0%/-42% P2 +20.9%/-35% P3 +23.1%/-35% full +20.6%/-42%
+  R3.2 rank exit + -30% catastrophic stop: P1 +13.6%/-41% P2 +20.3%/-35% P3 +20.7%/-33% full +19.6%/-41%
+  safety net chosen: False
+[nostop done in 0.2 min]
+R3.4 small-stock effect ...
+  R3.4 final: P1 +16.0%/-42% P2 +20.9%/-35% P3 +23.1%/-35% full +20.6%/-42%
+  R3.4 slippage x3 on stocks outside the top 200: P1 +15.7%/-42% P2 +20.1%/-35% P3 +22.1%/-35% full +19.9%/-42%
+[small done in 0.2 min]
+R3.1 robustness ...
+  R3.1 final (base): P1 +16.0%/-42% P2 +20.9%/-35% P3 +23.1%/-35% full +20.6%/-42%
+  R3.1 costs x2: P1 +15.5%/-43% P2 +19.9%/-35% P3 +22.3%/-35% full +20.0%/-43%
+  R3.1 slippage x2: P1 +15.6%/-42% P2 +20.1%/-35% P3 +22.4%/-35% full +19.9%/-42%
+  R3.1 execution delay +1 day: P1 +15.5%/-43% P2 +20.0%/-35% P3 +24.2%/-36% full +19.8%/-43%
+  R3.1 positions 8: P1 +17.1%/-40% P2 +18.2%/-31% P3 +22.6%/-39% full +19.5%/-40%
+  R3.1 positions 12: P1 +16.2%/-36% P2 +23.3%/-31% P3 +18.9%/-37% full +20.6%/-36%
+  R3.1 shortlist 20: P1 +16.0%/-42% P2 +20.9%/-35% P3 +23.1%/-35% full +20.6%/-42%
+  R3.1 shortlist 30: P1 +16.0%/-42% P2 +20.9%/-35% P3 +23.1%/-35% full +20.6%/-42%
+  R3.1 hold rank 30: P1 +18.8%/-41% P2 +17.4%/-31% P3 +25.0%/-44% full +20.7%/-44%
+  R3.1 hold rank 50: P1 +16.3%/-41% P2 +17.2%/-31% P3 +26.4%/-30% full +19.7%/-41%
+  start months P1: CAGR +16.0% .. +21.3%, max DD -43% .. -40%
+  start months P2: CAGR +20.9% .. +28.3%, max DD -35% .. -35%
+  start months P3: CAGR +18.9% .. +25.2%, max DD -35% .. -33%
+  start months full: CAGR +20.6% .. +22.4%, max DD -43% .. -40%
+  random P1: median +8.4%, final at percentile 99.4% (169s)
+  random P2: median +7.0%, final at percentile 100.0% (133s)
+  random P3: median +9.4%, final at percentile 98.6% (176s)
+  random full: median +8.8%, final at percentile 100.0% (386s)
+[robust done in 14.8 min]

@@ -1,0 +1,10 @@
+[Unit]
+Description=SIP tracker weekly summary
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/stock-market-analyzer
+ExecStart=%h/stock-market-analyzer/.venv/bin/python -m sipwatch weekly
+TimeoutStartSec=10min

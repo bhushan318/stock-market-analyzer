@@ -1,0 +1,10 @@
+[Unit]
+Description=SIP tracker daily: AMFI NAV + Nifty 500 TRI, checks, one-line heartbeat (silent otherwise)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/stock-market-analyzer
+ExecStart=%h/stock-market-analyzer/.venv/bin/python -m sipwatch daily
+TimeoutStartSec=20min

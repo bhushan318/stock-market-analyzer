@@ -1,0 +1,10 @@
+[Unit]
+Description=SIP tracker disk check every 15 minutes (and 3 minutes after boot)
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

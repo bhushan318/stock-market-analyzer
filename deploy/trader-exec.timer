@@ -1,0 +1,10 @@
+[Unit]
+Description=Execution: weekdays 21:00 IST (after the 20:30 paper run), Saturday 11:30 catch-up
+
+[Timer]
+OnCalendar=Mon..Fri 21:00 Asia/Kolkata
+OnCalendar=Sat 11:30 Asia/Kolkata
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,12 @@
+{
+ "trial 74: final + -7.5% stop": {
+  "beats_final_in": [],
+  "pass": false
+ },
+ "trial 75: final + -10% stop": {
+  "beats_final_in": [
+   "P2"
+  ],
+  "pass": false
+ }
+}
