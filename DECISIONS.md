@@ -55,6 +55,8 @@ trailing stops): −15%, −30% and 20-40% trailing stops all lost to the rank-o
   Also reported, not deciding: max drawdown, worst year, number of stop exits, win rate, average win / loss, and the
   Nifty500 Momentum 50 TRI fund (−0.5%) for reference.
 - `python -m auditor stops` -> AUDIT/stops/. Trial count 73 -> 75.
+- **Result (2026-12-06): both FAIL.** After tax, full period: final 20.6%, −7.5% 17.1%, −10% 17.6%. −7.5% beats final in
+  no period, −10% only in P2 (21.5% vs 20.9%). AUDIT/stops/RESULTS_STOPS.md.
 
 ## 0l. SIP set up (owner's decision, 2026-12-01)
 

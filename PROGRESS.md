@@ -34,6 +34,10 @@ period only (AUDIT/resmom_breadth/, `python -m auditor resbreadth`). Trial count
 Trial count 54. Owner chose 50/50 Motilal Oswal Nifty 500 + Nippon India Momentum 50 (pending: confirm, day, start, platform).
 2026-12-01 (later): trials 55-73 all fail or are parked (never-sell scalps, selected scalps, ORB, RSI(2), the NSE research's
 plain momentum, post-results drift alone / inside `final` / blended). Intraday ideas parked by the owner. Nothing beats `final`.
+2026-12-06: tighter stop on `final` (DECISIONS 0m, trials 74-75): −7.5% and −10% both FAIL (full period 17.1% / 17.6%
+vs 20.6%/yr after tax; −7.5% fires on 408 of 655 trades, win rate 50% → 32%). AUDIT/stops/. Trial count 75.
+2026-12-06: Pi data disk dropped after 1 Dec; replugged, 2-4 Dec collected, paper books caught up (final +1.6% to 4 Dec vs
+Nifty 500 −1.3%); parity SAME for all three books. Disk timer now remounts /mnt/sma automatically (sudoers 020_sma-mount).
 **Owner decision 2026-12-01: pause backtesting; let the paper bot run.** Next: run `paper parity` after the first fills,
 watch the weekly paper messages, review after the 2027-11-30 decision (DECISIONS 0b).
 **SIP decided 2026-12-01 (DECISIONS 0l):** 50/50 Motilal Oswal 147625 + Nippon India 152881, Rs 1 lakh on the 5th via Coin,
