@@ -37,9 +37,35 @@ It was *not* adopted, because its margin was within the noise band: the 1-day-de
 **Reopening rule.** Only a genuinely new idea reopens the trading project, and it must go through these steps in order:
 1. Write it down and pre-register it in this file, with its adoption gate, before any test is run.
 2. Judge it with the same edge-probability gate: deflated Sharpe over all trials so far, plus the skeptical Bayesian check; the lower number must be ≥ 80%.
-3. Count every variant tried as a trial. The count started at 36 and only goes up (37 after 0c, 40 after 0d, 42 after 0e, 54 after 0f, 56 after the 0f hold look, 57 after 0g, 63 after 0h, 68 after 0i, 70 after 0j, 73 after 0k, 75 after 0m).
+3. Count every variant tried as a trial. The count started at 36 and only goes up (37 after 0c, 40 after 0d, 42 after 0e, 54 after 0f, 56 after the 0f hold look, 57 after 0g, 63 after 0h, 68 after 0i, 70 after 0j, 73 after 0k, 75 after 0m, 77 after 0n).
 
 Neighbours, re-tunings and re-runs of ideas already tested are not new ideas. The audited state is tagged `trading-closed-2026-11`.
+
+## 0n. Pre-registered test: spare lump sum - invest now vs stagger vs wait for a fall (2026-12-12, trials 76-77, before any returns)
+
+Owner (after news of a market fall, Momentum 50 fund −14% from peak): "is it good to buy today?" -> test whether
+waiting for a fall beats investing spare money straight away, in the owner's 50/50 mix. The SIP itself is not changed.
+- **Money:** ₹1 lakh spare at a start date, into 50/50 Nifty 500 fund (TRI − 0.27%) / Momentum 50 fund (TRI − 0.50%),
+  split 50/50 at each purchase, never rebalanced (same fund NAVs as `auditor sipmix`). Money not yet invested sits in a
+  liquid fund at 6.0%/yr, taxed at a 30% slab -> 4.2%/yr after tax (assumption; the owner's slab is not known).
+- **A, invest now:** all on the start day's NAV.
+- **Trial 76, B, stagger:** 3 equal parts on the first trading day of months 1, 2, 3.
+- **Trial 77, C, wait for a 10% fall:** each day after the close, if the 50/50 daily-rebalanced fund index is ≥ 10% below
+  its highest close of the previous 252 trading days, invest everything at the NEXT trading day's NAV (fund order
+  timing). If no such day within 12 months, invest everything at the 12-month date. If the fall already holds at the
+  start, it invests on day 2.
+- **Measured:** after-tax value at the same end date for A/B/C (sold FIFO; >365 days 12.5% above the ₹1.25 lakh
+  exemption, else 20%), plus after-tax liquid interest. Starts: every month's first trading day from 2006-04; horizons
+  5 and 10 years. Reported: share of starts where B / C beat A, median and worst ₹ difference per ₹1 lakh, results by
+  start period P1 2006-12 / P2 2013-19 / P3 2020+, C's median days waited and share of deadline buys, and (descriptive)
+  starts where the mix was already 5-15% below its 1-year high (like today).
+- **Pass ("waiting pays"):** B or C beats A in ≥ 60% of 10-year starts AND has a positive median ₹ difference in each of
+  the start periods P1, P2 (P3 has no 10-year starts; 5-year starts are used for P3 instead). Otherwise: invest spare
+  money straight away is the default.
+- `python -m auditor lumpsum` -> AUDIT/lumpsum/. Trial count 75 -> 77.
+- **Result (2026-12-12): both FAIL -> invest spare money straight away.** B (stagger) beats A in 38% of 10-year starts,
+  median −₹4,134 per ₹1 lakh. C (wait for 10% fall) beats A in 57% (< 60%), median +₹2,435, but P3 (5y) median
+  −₹19,431 and worst −₹2.56 lakh. On 2026-12-11 the mix was only 0.75% below its 1-year high. AUDIT/lumpsum/RESULTS_LUMPSUM.md.
 
 ## 0m. Pre-registered test: tighter stop-loss on `final` (2026-12-06, trials 74-75, before any returns)
 

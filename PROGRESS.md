@@ -45,6 +45,9 @@ first 5 Jan 2027. sipwatch tracks both funds on the Pi (backfill done 2026-12-01
 Coin transactions as CSV (`python -m sipwatch import-csv`); decide then whether a CDSL-CAS parser is worth building.
 Optional later: Gemini key for a forward news test.
 sipwatch: false "weekly job missed" alert fixed (a never-run job now counts from when the tracker started).
+**Spare lump sum (2026-12-12, DECISIONS 0n):** invest-now vs 3-month stagger vs wait-for-10%-fall on the 50/50 mix: both
+alternatives FAIL -> spare money goes in straight away (AUDIT/lumpsum). Pi USB disk dropped out again 10 Dec ~18:05
+(4th time since 6 Dec); jobs re-run after the replug, data to 10 Dec. Owner to choose: powered USB hub or move data to the pendrive.
 
 ## Trading switched off (2026-11-29) and how to re-enable it
 

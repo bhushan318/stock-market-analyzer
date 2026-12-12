@@ -45,6 +45,9 @@ def run(cfg, job, source="all", args=None):
     if job == "midday":
         from . import midday
         return midday.fetch() if source == "fetch" else midday.run()
+    if job == "lumpsum":
+        from .lumpsum import run_lumpsum
+        return run_lumpsum()
     if job == "stops":
         from .stops import run_stops
         return run_stops(cfg)
@@ -70,7 +73,7 @@ def run(cfg, job, source="all", args=None):
 def main():
     ap = argparse.ArgumentParser(prog="python -m auditor")
     ap.add_argument("--config", default=None)
-    ap.add_argument("job", choices=["fetch", "run", "r2", "r3", "indices", "sipmix", "invvol", "usmix", "jump", "resbreadth", "midday", "neverloss", "select10", "orb", "rsi2", "researchmom", "pead", "stops"])
+    ap.add_argument("job", choices=["fetch", "run", "r2", "r3", "indices", "sipmix", "invvol", "usmix", "jump", "resbreadth", "midday", "neverloss", "select10", "orb", "rsi2", "researchmom", "pead", "stops", "lumpsum"])
     ap.add_argument("source", nargs="?", default="all")
     a = ap.parse_args()
     run(load_config(a.config), a.job, a.source, a)
