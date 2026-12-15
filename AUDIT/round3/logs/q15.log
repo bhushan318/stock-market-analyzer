@@ -1,0 +1,20 @@
+Q15 part A: +X% before -Y% ...
+                         exp_return_after_costs                      p_hit_first                     
+period                                       P1     P2     P3   full          P1     P2     P3   full
+target_stop group                                                                                    
+10/10       shortlist 25                  0.009  0.007  0.012  0.009       0.499  0.487  0.534  0.506
+            top 10                        0.014  0.002  0.012  0.009       0.521  0.481  0.547  0.515
+            top 5                         0.014  0.004  0.013  0.010       0.528  0.502  0.547  0.525
+5/10        shortlist 25                  0.003  0.002  0.005  0.003       0.649  0.645  0.667  0.653
+            top 10                        0.009 -0.002  0.003  0.003       0.674  0.631  0.665  0.656
+            top 5                         0.008 -0.000  0.002  0.003       0.667  0.638  0.661  0.655
+5/5         shortlist 25                  0.003 -0.001  0.003  0.002       0.536  0.515  0.543  0.531
+            top 10                        0.005 -0.002  0.004  0.002       0.552  0.504  0.554  0.536
+            top 5                         0.004 -0.002  0.006  0.003       0.543  0.507  0.572  0.540
+  best 5/5 rule: ('shortlist 25', '20-day vol < shortlist median') min p over P1-P3 53.7% -> build portfolio: False
+Q15 part B: trailing stops ...
+  Q15B final: rank > 40 exit: P1 +16.0%/-42% P2 +20.9%/-35% P3 +23.1%/-35% full +20.6%/-42%
+  Q15B trailing 20% from highest close, no rank exit: P1 +13.6%/-37% P2 +16.9%/-26% P3 +17.3%/-53% full +17.6%/-52%
+  Q15B trailing 30% from highest close, no rank exit: P1 +8.9%/-40% P2 +10.2%/-32% P3 +25.5%/-25% full +16.2%/-40%
+  Q15B trailing 40% from highest close, no rank exit: P1 +10.3%/-40% P2 +10.0%/-35% P3 +33.5%/-30% full +14.9%/-40%
+[q15 done in 0.4 min]

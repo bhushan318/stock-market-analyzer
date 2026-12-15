@@ -1,0 +1,8 @@
+[Unit]
+Description=SIP tracker disk health + missed-job check (silent unless a problem)
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/stock-market-analyzer
+ExecStart=%h/stock-market-analyzer/.venv/bin/python -m sipwatch disk
+TimeoutStartSec=5min

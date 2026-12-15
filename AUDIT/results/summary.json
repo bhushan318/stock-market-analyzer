@@ -1,0 +1,43 @@
+{
+ "periods": {
+  "full": [
+   "2006-04-01",
+   "2026-11-26"
+  ],
+  "in-sample": [
+   "2006-04-01",
+   "2018-12-31"
+  ],
+  "out-of-sample": [
+   "2019-01-01",
+   "2026-11-26"
+  ]
+ },
+ "C_extras": {
+  "full": {
+   "longest_losing_days": 6981,
+   "worst_open_mtm": -0.9697471426269489,
+   "avg_losing_positions_month_end": 4.157894736842105
+  },
+  "in-sample": {
+   "longest_losing_days": 4094,
+   "worst_open_mtm": -0.9697471426269489,
+   "avg_losing_positions_month_end": 4.171052631578948
+  },
+  "out-of-sample": {
+   "longest_losing_days": 2037,
+   "worst_open_mtm": -0.7575071531927151,
+   "avg_losing_positions_month_end": 3.1847826086956523
+  }
+ },
+ "random_percentile_after_tax": {
+  "A in-sample": 0.964,
+  "B in-sample": 0.999,
+  "A out-of-sample": 0.985,
+  "B out-of-sample": 0.949
+ },
+ "random_median_after_tax": {
+  "in-sample": 0.07142958947171119,
+  "out-of-sample": 0.05649282558857516
+ }
+}

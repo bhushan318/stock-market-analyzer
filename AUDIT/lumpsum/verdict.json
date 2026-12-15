@@ -1,0 +1,29 @@
+{
+  "B": {
+    "share_beating_A_10y": 0.375,
+    "median_diff_by_period": {
+      "P1": -2967.611573587812,
+      "P2": -4933.312436152541,
+      "P3": -7512.149330509041
+    },
+    "pass": false
+  },
+  "C": {
+    "share_beating_A_10y": 0.5703125,
+    "median_diff_by_period": {
+      "P1": 476.4049893653719,
+      "P2": 9167.072662526742,
+      "P3": -19431.13006871345
+    },
+    "pass": false
+  },
+  "C_wait": {
+    "median_days": 37.0,
+    "share_deadline": 0.08544303797468354,
+    "share_immediate_10y": 0.3671875
+  },
+  "fall_now": {
+    "date": "2026-11-27",
+    "mix_below_1y_high": -0.006096413210767704
+  }
+}

@@ -1,0 +1,13 @@
+[Unit]
+Description=Execution Telegram listener (/approve /reject /stop /resume /status /login)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/stock-market-analyzer
+ExecStart=%h/stock-market-analyzer/.venv/bin/python -m trader exec listen
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=default.target

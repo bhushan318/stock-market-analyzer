@@ -1,0 +1,8 @@
+Loading cached audit inputs ...
+Q11 SIP with/without the 200-day switch ...
+  P1: a XIRR +7.8% DD -64%, b XIRR +10.4% DD -33%, c XIRR +7.9% DD -57%
+  P2: a XIRR +10.2% DD -20%, b XIRR +5.2% DD -16%, c XIRR +9.9% DD -19%
+  P3: a XIRR +12.3% DD -38%, b XIRR +5.7% DD -20%, c XIRR +11.7% DD -27%
+  full: a XIRR +11.9% DD -64%, b XIRR +8.0% DD -33%, c XIRR +11.8% DD -57%
+  decision: {'b': {'xirr_within_1pt_all_periods': False, 'p1_dd_cut_points': 31.086818407714222, 'adopted': False}, 'c': {'xirr_within_1pt_all_periods': True, 'p1_dd_cut_points': 6.582336634582619, 'adopted': False}}
+[q11 done in 0.0 min]

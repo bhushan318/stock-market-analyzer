@@ -1,0 +1,3 @@
+# Research-only extras (PC). The Pi does not need these.
+-r requirements-trader.txt
+lightgbm==4.7.0

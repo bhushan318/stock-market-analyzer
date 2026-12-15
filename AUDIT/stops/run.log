@@ -1,0 +1,19 @@
+Loading cached audit inputs ...
+  0m final: rank exit only (no stop): P1 +16.0%/-42% P2 +20.9%/-35% P3 +23.1%/-35% full +20.6%/-42%
+  0m trial 74: final + -7.5% stop: P1 +12.5%/-33% P2 +18.3%/-31% P3 +18.1%/-36% full +17.1%/-37%
+  0m trial 75: final + -10% stop: P1 +11.9%/-35% P2 +21.5%/-34% P3 +17.3%/-35% full +17.6%/-35%
+                        variant period  cagr_after_tax  cagr_pre_tax  max_dd  worst_year  trades  closed_trades  stop_exits  win_rate  avg_win  avg_loss  fund_momentum50_after_tax
+final: rank exit only (no stop)     P1           0.160         0.186  -0.422      -0.280     129            129           0     0.504    0.303    -0.144                      0.129
+final: rank exit only (no stop)     P2           0.209         0.235  -0.346      -0.095     146            146           0     0.500    0.451    -0.161                      0.181
+final: rank exit only (no stop)     P3           0.231         0.252  -0.350      -0.148     184            186           0     0.441    0.342    -0.152                      0.189
+final: rank exit only (no stop)   full           0.206         0.237  -0.422      -0.280     467            469           0     0.497    0.362    -0.146                      0.165
+   trial 74: final + -7.5% stop     P1           0.125         0.145  -0.332      -0.248     176            176         101     0.352    0.293    -0.102                      0.129
+   trial 74: final + -7.5% stop     P2           0.183         0.205  -0.315      -0.115     204            204         130     0.314    0.513    -0.097                      0.181
+   trial 74: final + -7.5% stop     P3           0.181         0.200  -0.357      -0.135     269            268         181     0.276    0.340    -0.099                      0.189
+   trial 74: final + -7.5% stop   full           0.171         0.193  -0.371      -0.248     655            655         408     0.324    0.384    -0.098                      0.165
+    trial 75: final + -10% stop     P1           0.119         0.137  -0.351      -0.266     169            169          84     0.396    0.264    -0.113                      0.129
+    trial 75: final + -10% stop     P2           0.215         0.241  -0.338      -0.098     171            171          91     0.404    0.496    -0.120                      0.181
+    trial 75: final + -10% stop     P3           0.173         0.192  -0.353      -0.170     244            242         143     0.318    0.341    -0.122                      0.189
+    trial 75: final + -10% stop   full           0.176         0.200  -0.355      -0.266     591            592         314     0.380    0.369    -0.117                      0.165
+  trial 74: final + -7.5% stop: beats final in none -> FAIL
+  trial 75: final + -10% stop: beats final in ['P2'] -> FAIL

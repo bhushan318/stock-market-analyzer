@@ -1,0 +1,17 @@
+{
+ "days": 59,
+ "first_day": "2026-09-02",
+ "last_day": "2026-11-30",
+ "stock_days": 2942,
+ "dropped": {
+  "no_prev_close": 8,
+  "missing_bars": 50,
+  "bad_prints": 0
+ },
+ "hold_1215_1415_avg_gross_pct": -0.07667135852941345,
+ "hold_1215_1415_abs_move_median_pct": 0.35028278523825396,
+ "hold_1215_1415_avg_net_inr_1L": -159.09461319314713,
+ "charges_round_trip_1L": 82.4452,
+ "charges_round_trip_10L": 399.652,
+ "any_pass": false
+}

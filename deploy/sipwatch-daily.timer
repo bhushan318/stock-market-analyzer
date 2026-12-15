@@ -1,0 +1,10 @@
+[Unit]
+Description=SIP tracker daily run, 07:30 IST (AMFI publishes the previous day's NAV by late evening)
+
+[Timer]
+OnCalendar=*-*-* 07:30 Asia/Kolkata
+Persistent=true
+RandomizedDelaySec=120
+
+[Install]
+WantedBy=timers.target

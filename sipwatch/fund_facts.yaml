@@ -1,0 +1,62 @@
+# Fund facts for the SIP tracker: only numbers with a public source and date (FUND_SELECTION.md). Refresh monthly.
+# The tracker alerts on a TER increase or an exit-load change between snapshots, and when the newest is > 40 days old.
+# TER is also checked automatically every Monday from AMFI's TER disclosure (sipwatch/sources.py amfi_ter).
+# exit_load_days / exit_load_rate encode the exit-load text for the harvest plan and switch-cost check.
+snapshots:
+  - as_of: 2026-11-29
+    source: "TER: AMFI TER disclosure (amfiindia.com/ter-of-mf-schemes), Direct plan, Nov 2026. Exit load: AMC factsheet Oct/Nov 2026 or SID/KIM (URL per fund)."
+    funds:
+      152731:   # Axis Nifty 500 Index Fund - Direct Growth
+        ter: 0.17
+        exit_load: "0.25% if redeemed/switched out within 15 days of allotment; Nil after"
+        exit_load_days: 15
+        exit_load_rate: 0.0025
+        source: "https://www.axismf.com/efactsheet/Oct-2026/Innerpage/Axis%20Fund%20Factsheet%20October%202026.pdf"
+      154088:   # DSP Nifty 500 Index Fund - Direct Growth
+        ter: 0.32
+        exit_load: "Nil"
+        exit_load_days: 0
+        exit_load_rate: 0.0
+        source: "https://www.dspim.com/cms-content/insights_and_downloads/1795676707108331_DSP_SEBI_Factsheet_Oct_2026_linked_index.pdf"
+      153161:   # ICICI Prudential Nifty 500 Index Fund - Direct Growth
+        ter: 0.44
+        exit_load: "Nil"
+        exit_load_days: 0
+        exit_load_rate: 0.0
+        source: "https://www.icicipruamc.com/blob/knowledgecentre/factsheet-schemes/Passive%20Schemes/Index%20Schemes/ICICI%20Prudential%20Nifty%20500%20Index%20Fund.pdf"
+      154798:   # Kotak Nifty 500 Index Fund - Direct Growth (AMFI TER 7.92% from 1-Nov-2026: statutory levies in a new fund; AMC page 0.11%)
+        ter: 7.92
+        exit_load: "Nil"
+        exit_load_days: 0
+        exit_load_rate: 0.0
+        source: "https://assets.kotakmf.com/kotak_admin/cms/essential_pdf/4171/KIM%20-%20Kotak%20NIFTY%20500%20Index.pdf"
+      152881:   # Nippon India Nifty 500 Momentum 50 Index Fund - Direct Growth (owner's fund, 2026-12-01)
+        ter: 0.55
+        exit_load: "Nil"
+        exit_load_days: 0
+        exit_load_rate: 0.0
+        source: "TER: AMFI TER disclosure 2026-11-27 (AUDIT/fund_research/momentum/funds.csv). Exit load: https://mf.nipponindiaim.com/InvestorServices/FundwiseFactsheet/NipponIndia-Nifty-500-Momentum-50-Index-Fund-MF-Factsheet-2026.pdf (Oct 2026); SID 2026-11-30 'Exit Load: NIL'"
+      153244:   # Axis Nifty500 Momentum 50 Index Fund - Direct Growth (runner-up)
+        ter: 0.53
+        exit_load: "0.25% if redeemed/switched out within 15 days of allotment; Nil after"
+        exit_load_days: 15
+        exit_load_rate: 0.0025
+        source: "TER: AMFI TER disclosure 2026-11-26 (AUDIT/fund_research/momentum/funds.csv). Exit load: https://www.axismf.com/efactsheet/Oct-2026/Innerpage/Axis%20Fund%20Factsheet%20October%202026.pdf"
+      147625:   # Motilal Oswal Nifty 500 Index Fund - Direct Growth
+        ter: 0.23
+        exit_load: "1% if redeemed on or before 15 days from allotment; Nil after"
+        exit_load_days: 15
+        exit_load_rate: 0.01
+        source: "https://www.motilaloswalmf.com/content/dam/motilal-mf/downloads/mf/factsheet/2026/nov/Most%20Factsheet%20Passive.pdf"
+      152908:   # SBI Nifty 500 Index Fund - Direct Growth
+        ter: 0.34
+        exit_load: "0.25% on or before 15 days from allotment; Nil after"
+        exit_load_days: 15
+        exit_load_rate: 0.0025
+        source: "https://www.sbimf.com/docs/default-source/scheme-factsheets/sbi-mf-passives-(index-etf-fof)-factsheet-october-2026.pdf"
+      154604:   # UTI Nifty 500 Index Fund - Direct Growth (AMFI TER 1.03% Nov, 1.85% Oct; factsheet YTD 0.29%)
+        ter: 1.03
+        exit_load: "Nil"
+        exit_load_days: 0
+        exit_load_rate: 0.0
+        source: "https://d3ce1o48hc5oli.cloudfront.net/utimf-job/sid/UTI+Nifty+500+Index+Fund+SID-791.pdf"

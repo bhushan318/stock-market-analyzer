@@ -1,0 +1,21 @@
+portfolio,symbol,entry,pnl_inr,blocked_by_a,data_a,blocked_by_b,data_b,blocked_by_c,data_c,blocked_by_d,data_d,ttm_np_cr,pe
+baseline 10 positions,CUPID,2025-09-01,1410713,False,True,False,True,False,True,False,True,47.6927,96.9837720028432
+baseline 10 positions,TITAGARH,2023-06-01,207033,False,True,True,True,False,True,True,True,50.663,83.24159978682668
+baseline 10 positions,ADANIGREEN,2020-09-01,164711,False,True,False,False,True,True,False,False,134.6217,525.9980183915371
+baseline 10 positions,FLUOROCHEM,2021-09-01,158975,True,True,False,False,True,True,True,False,-148.69,-130.04845652027709
+baseline 10 positions,GPIL,2021-06-01,145439,False,True,False,False,False,True,False,False,625.76,5.250103314369726
+baseline 10 positions,ADANIENSOL,2021-10-01,138476,True,True,False,False,True,True,True,False,-44.04,-3892.0387942779294
+baseline 10 positions,DIXON,2020-08-03,137377,False,True,False,False,False,True,False,False,110.59,79.86428158061308
+baseline 10 positions,POWERMECH,2023-02-01,128720,False,True,False,True,False,False,False,True,165.139,16.8245721180339
+baseline 10 positions,HEGAM,2017-09-01,123508,False,False,False,False,False,False,False,False,,
+baseline 10 positions,ALKYLAMINE,2020-08-03,121644,False,True,False,False,False,False,False,False,215.281,21.30962921948523
+base A 5 positions,CUPID,2025-09-01,2192401,False,True,False,True,False,True,False,True,47.6927,96.9837720028432
+base A 5 positions,TITAGARH,2023-06-01,257032,False,True,True,True,False,True,True,True,50.663,83.24159978682668
+base A 5 positions,ADANIGREEN,2020-09-01,219890,False,True,False,False,True,True,False,False,134.6217,525.9980183915371
+base A 5 positions,RECLTD,2023-11-01,189767,False,True,False,True,False,True,False,True,11568.1,6.546572661024714
+base A 5 positions,FLUOROCHEM,2021-09-01,181234,True,True,False,False,True,True,True,False,-148.69,-130.04845652027709
+base A 5 positions,ALKYLAMINE,2020-08-03,166832,False,True,False,False,False,False,False,False,215.281,21.30962921948523
+base A 5 positions,POWERMECH,2023-02-01,148697,False,True,False,True,False,False,False,True,165.139,16.8245721180339
+base A 5 positions,CGPOWER,2021-04-01,145061,True,True,False,False,True,True,True,False,-1067.06,-8.388675425936686
+base A 5 positions,ELECTCAST,2024-01-01,133664,False,True,True,True,False,False,True,True,432.1011,15.2331881358321
+base A 5 positions,RAIN,2017-04-03,115976,False,True,False,False,False,False,False,False,31.341,117.62040777256628

@@ -1,0 +1,23 @@
+{
+ "best_n": 10,
+ "q2_min_cagr_by_n": {
+  "10 positions": 0.1385439884925661,
+  "15 positions": 0.1002440316616795,
+  "20 positions": 0.10750519905429723,
+  "5 positions": 0.09348898773631409,
+  "8 positions": 0.12923635037575787
+ },
+ "trim_better_5": false,
+ "trim_better_10": false,
+ "universe_300_better": false,
+ "universe_200_better": false,
+ "exit_better::ii rank exit only, no stop": true,
+ "exit_better::iii rank exit + 2.5 x ATR(20) stop": false,
+ "exit_better::iv rank exit + weekly close < 100-day avg": false,
+ "sector_filter_better": false,
+ "switch_better::no switch": false,
+ "switch_better::switch on, buffer 0%": false,
+ "switch_better::switch on, buffer 4%": false,
+ "final_label": "FINAL (chosen after seeing the data): 10 positions + ii rank exit only, no stop",
+ "q9_better_filter": null
+}
