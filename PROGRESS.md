@@ -30,8 +30,8 @@ The USB disk dropped out almost daily. Owner's choice: jobs stay on the Pi, the 
   restarts the timers). The share is a hard mount: if nani or the cable is down, jobs wait instead of failing.
   sipwatch disk check alerts on "nfs: server not responding" and remounts `/mnt/sma` from `/mnt/nani/sma.img`.
 - Old image left on the USB disk (`/mnt/ehd/pi-data/sma.img`, now stale) as a fallback; delete after a couple of weeks.
-- **Next:** one Pi reboot test (`df -h /mnt/nani /mnt/sma && ls -l data/`); fix the Pi's GitHub deploy key (push
-  refused on 2026-12-16 - commits 1bfdd77 onward are only on the Pi).
+- **Next:** one Pi reboot test (`df -h /mnt/nani /mnt/sma && ls -l data/`).
+- Pi GitHub deploy key regenerated 2026-12-16 (`~/.ssh/github_sma`, write access); the old one was deleted on GitHub.
 
 ## Paper bot back on for observation (2026-11-29, DECISIONS.md 0b)
 
