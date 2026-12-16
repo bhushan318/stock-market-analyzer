@@ -44,8 +44,15 @@ if ! grep -Fqs " $NANI " /etc/fstab; then
     | sudo tee -a /etc/fstab
   sudo systemctl daemon-reload
 fi
+# daemon-reload only generates mnt-nani.automount; it is started at boot, so start it now
+systemctl is-active -q mnt-nani.automount || sudo systemctl start mnt-nani.automount
 ls "$NANI" >/dev/null   # wakes the automount
-mountpoint -q "$NANI" || { echo "!! $NANI did not mount - run the server steps at the top of this script"; exit 1; }
+if ! findmnt -t nfs4 "$NANI" >/dev/null; then
+  echo "automount did not bring up the share; mounting directly to see the error:"
+  sudo mount -t nfs4 -o rw,hard,noatime "$SERVER:$EXPORT" "$NANI" \
+    || { echo "!! $NANI did not mount - check the server steps at the top of this script"; exit 1; }
+fi
+findmnt "$NANI"
 touch "$NANI/.write-test" && rm "$NANI/.write-test" || { echo "!! $NANI is not writable - check the export"; exit 1; }
 df -h "$NANI" | tail -1
 
