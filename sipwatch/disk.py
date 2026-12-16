@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 
 IO_PAT = re.compile(r"I/O error|EXT4-fs error|exFAT-fs \(.*\): error|remount.*read-only|Buffer I/O|disk.*offline|"
-                    r"usb .* disconnect", re.I)
+                    r"usb .* disconnect|nfs: server .* not responding", re.I)   # nfs: the data image lives on the Ubuntu server
 
 
 def mount_options(path, mounts_text=None):

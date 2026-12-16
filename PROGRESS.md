@@ -16,6 +16,17 @@ the crash cushioning (corr 0.32; 2008 -37% vs -63%) is the sturdier part. US mom
 transactions CSV or CAS after the first instalment. Then on the Pi: backfill, enable the three sipwatch timers
 (sipwatch/README.md). Watch the USB disk (dropped out 28 Nov; the disk timer now alerts within 15 minutes).
 
+## 2026-12-16: data image moving from the USB disk to the Ubuntu server (in progress)
+
+The USB disk drops out almost daily. Owner's choice: keep the jobs on the Pi, use the Ubuntu server `nani`
+(192.168.29.129, Wi-Fi, DHCP - the router can't reserve the IP) as storage instead of the disk.
+`deploy/move_data_to_server.sh`: NFS export `/srv/pi-data` on nani -> `/mnt/nani` on the Pi (hard mount, so a Wi-Fi drop
+pauses I/O instead of failing it), the same ext4 `sma.img` copied there and loop-mounted at `/mnt/sma` (SQLite stays on
+ext4). sipwatch: remount config points at `/mnt/nani/sma.img`; "nfs: server not responding" counts as a disk alert.
+Old image kept on the USB disk as a fallback. **Next (owner):** run the server steps in the script header on nani
+(needs sudo), then `bash deploy/move_data_to_server.sh` on the Pi in tmux, then one reboot test.
+If nani's IP changes, fix it in the Pi's /etc/fstab (`/mnt/nani` line).
+
 ## Paper bot back on for observation (2026-11-29, DECISIONS.md 0b)
 
 `config.yaml trading.paper_observation: true` allows `paper init|run`; execution stays blocked (`trading.enabled: false`).

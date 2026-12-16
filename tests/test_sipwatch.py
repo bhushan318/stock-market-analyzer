@@ -298,6 +298,7 @@ def test_disk_parsing():
     assert D.is_read_only(D.mount_options("/mnt/ehd/x", mounts)) and not D.is_read_only(D.mount_options("/home/x", mounts))
     dm = "[100.0] usb 1-1: new device\n[86000.5] I/O error, dev sda, sector 1\n[90000.0] EXT4-fs error (device loop1)\n"
     assert len(D.io_errors(dm, 90100.0)) == 2 and len(D.io_errors(dm, 200000.0)) == 0
+    assert len(D.io_errors("[500.0] nfs: server 192.168.29.129 not responding, still trying\n", 600.0)) == 1
 
 
 def test_amfi_ter_picks_latest_direct_ter(monkeypatch):
