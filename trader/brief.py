@@ -3,14 +3,13 @@
     python -m trader.brief            build and send (skips weekends and config brief.holidays)
     python -m trader.brief --print    build and print only (any day)
 
-Numbers come only from data; Claude is used only to pick and label headlines (news section). Sections:
+Numbers only, no LLM. Sections:
   overnight  - S&P 500 last session and what that has meant for the Indian opening gap (PROGRESS.md study 16),
                USD/INR, Brent, gold, US 10y (Yahoo, fetched at run time)
   India      - Nifty 50 / Nifty 500 / India VIX last close, FII/DII net (data/market.db fii_dii)
   paper      - each paper book: value, last day, since start, orders queued for today's open
   holdings   - last day's announcements and bulk/block deals in stocks the paper books hold
-  news       - up to 8 market-moving headlines from the last 16 h (trader/headlines.py: Claude picks and labels,
-               original headline text printed; keyword fallback)
+  news       - up to 8 market-moving headlines from the last 16 h (trader/headlines.py, keyword rules, no LLM)
   SIP        - days to the next instalment
   data       - last bhavcopy date (stale data warning)
 Market data is public; nothing about the owner's accounts is used or sent.

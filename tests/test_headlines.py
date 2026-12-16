@@ -16,17 +16,21 @@ def test_recent_filters_age_source_and_duplicates():
     assert [o["link"] for o in out] == ["a", "f"] and out[1]["title"] == "M&M shares jump"
 
 
-def test_parse_picks_validates_and_drops_llm_numbers():
-    text = '```json\n[{"i": 2, "tag": "headwind", "why": "Weak rupee hurts FII flows"},' \
-           '{"i": 9, "tag": "stock", "why": "out of range"}, {"i": 1, "tag": "STOCK", "why": "Target cut by 20%"},' \
-           '{"i": 2, "tag": "stock", "why": "dup"}, {"i": 3, "tag": "bogus"}]\n```'
-    assert H.parse_picks(text, 3, 8) == [(1, "headwind", "Weak rupee hurts FII flows"), (0, "stock", "")]
-    assert H.parse_picks("no json here", 3, 8) == []
+def test_classify():
+    assert H.classify("FIIs sell Rs 5,000 crore as rupee hits record low")[0] == "headwind"
+    assert H.classify("Larsen & Toubro gains 2%; stock nears record high")[0] == "stock"
+    assert H.classify("Sebi bars market entities from IPO grey market platforms")[0] == "headwind"
+    assert H.classify("How Sebi is rewriting market rules") is None             # regulator, but no direction
+    assert H.classify("European luxury stocks hit four-year lows") is None      # no India angle, no global shock
+    assert H.classify("Crude jumps 4% after Gulf attack, oil price spikes")[0] == "headwind"   # global shock
+    assert H.classify("Zen Technologies: why broker sees 36% more upside in multibagger") is None   # tip piece
 
 
-def test_keyword_fallback():
-    items = [{"title": "Sensex flat"}, {"title": "FII selling and weak rupee weigh"}, {"title": "TCS Q3 results today"}]
-    assert H.keyword_picks(items, 5) == [(1, "headwind", ""), (2, "stock", "")]
+def test_keyword_picks_caps_each_kind():
+    items = [{"title": f"Sensex tanks as FII selling continues {k}"} for k in range(6)] + \
+            [{"title": "TCS shares jump after Q3 results"}]
+    picks = H.keyword_picks(items, 8, per_tag=4)
+    assert sum(p[1] == "headwind" for p in picks) == 4 and (6, "stock", "") in picks
 
 
 def test_loose_rss_parser_handles_bad_xml():

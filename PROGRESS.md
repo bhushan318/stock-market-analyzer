@@ -45,10 +45,10 @@ The USB disk dropped out almost daily. Owner's choice: jobs stay on the Pi, the 
   announcements and bulk/block deals in held stocks, days to the next SIP, stale-data warning. Numbers only, no LLM.
   `/brief` sends it on demand. **To do:** put NSE's 2027 trading holidays in `config.yaml brief.holidays`.
 - Brief NEWS section (`trader/headlines.py`): up to 8 market-moving headlines from the last 16 h (ET Markets, ET Stocks,
-  Business Standard, Mint; refreshed right before the brief). Claude (`claude -p --model sonnet`, no tools) only picks
-  and labels them by number (DOWN-RISK / SUPPORT / STOCK + a one-line reason, dropped if it has digits); the original
-  headline is printed. Keyword fallback if Claude fails. Context, not a tested signal. Moneycontrol RSS is dead since
-  Apr 2024 - replaced in `extra.NEWS_FEEDS`; Business Standard's feed is not well-formed XML -> tolerant parser.
+  Business Standard, Mint; refreshed right before the brief), picked by whole-word keyword rules - DOWN-RISK / STOCK /
+  SUPPORT, max 4 of a kind, tip pieces skipped, macro needs an India angle or a global shock. **No LLM** (owner,
+  2026-12-16: don't spend tokens on it). Context, not a tested signal. Moneycontrol RSS is dead since Apr 2024 -
+  replaced in `extra.NEWS_FEEDS`; Business Standard's feed is not well-formed XML -> tolerant parser.
 
 ## Paper bot back on for observation (2026-11-29, DECISIONS.md 0b)
 

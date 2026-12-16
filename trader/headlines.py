@@ -1,45 +1,40 @@
 """Top market headlines for the morning brief: what could push the market or a stock up or down today.
 
 Headlines come from the `news` table (ET Markets, ET Stocks, Business Standard, Mint RSS - collected hourly by
-`collect news`, refreshed once more right before the brief). Claude (claude -p, no tools) only PICKS and LABELS
-headlines by number; the brief prints the original headline text, so nothing is invented. Its one-line reason
-is dropped if it contains digits (LLM output never supplies numbers - CLAUDE.md). If Claude is unavailable a
-keyword ranking is used instead.
+`collect news`, refreshed once more right before the brief). Picked by keyword rules only - no LLM, no tokens
+(owner's choice 2026-12-16). Original headline text is printed.
 
 Caveat for the owner: headlines are context, not a tested signal (no study shows they beat random picks).
 """
 
 import html
-import json
 import re
-import subprocess
 from email.utils import parsedate_to_datetime
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CLAUDE = str(Path.home() / ".local/bin/claude")
 SOURCES = {"et_markets": "ET", "et_stocks": "ET", "business_standard": "BS", "livemint": "Mint"}   # pib: Hindi, skipped
 TAGS = {"headwind": "DOWN-RISK", "tailwind": "SUPPORT", "stock": "STOCK"}
 
-PROMPT = """You pick market-moving news for an Indian retail investor's 8 am brief (NSE stocks, swing trades and
-index funds). Below are numbered headlines from the last hours. Pick at most {n}: the ones most likely to move
-the Indian market or specific NSE stocks today - macro headwinds (FII selling, rupee, crude, rates, US/China,
-tariffs, geopolitics, regulation), tailwinds, and stock-specific news (results, orders, deals, downgrades,
-upgrades, block deals, regulatory action). Skip foreign-only stories with no India angle, opinion pieces,
-"stocks to buy" tips, and duplicates (keep the clearest one).
-Answer with JSON only, no prose: [{{"i": <number>, "tag": "headwind"|"tailwind"|"stock",
-"why": "<why it matters for Indian stocks, max 12 words, no numbers>"}}], most important first.
-
-{lines}"""
-
-KEYWORDS = {  # fallback ranking only
-    "headwind": ["fii sell", "fpi sell", "outflow", "rupee", "crude", "oil price", "rate hike", "tariff", "war",
-                 "sanction", "downgrade", "sebi", "slump", "crash", "selloff", "sell-off", "recession", "inflation"],
-    "tailwind": ["rate cut", "fii buy", "fpi buy", "inflow", "upgrade", "rally", "stimulus", "record high"],
-    "stock": ["q3", "q4", "q1", "q2", "results", "order", "block deal", "bulk deal", "stake", "acquisition",
-              "merger", "ipo", "buyback", "dividend", "target price"],
+KEYWORDS = {
+    "headwind": ["fii sell", "fpi sell", "fiis sell", "fpis sell", "outflow", "rupee falls", "rupee slips", "rupee hits",
+                 "record low", "crude", "oil price", "rate hike", "hawkish", "tariff", "war", "sanction", "recession",
+                 "inflation", "bond yields rise", "yields rise", "sell-off", "selloff", "sensex tanks", "nifty falls",
+                 "nifty slips", "sensex falls", "crash", "plunge", "slump", "tumble", "rout", "sebi bars", "sebi bans",
+                 "probe", "default", "downgrade"],
+    "tailwind": ["rate cut", "dovish", "fii buy", "fpi buy", "fiis buy", "fpis buy", "inflow", "upgrade", "rally",
+                 "stimulus", "record high", "sensex jumps", "nifty jumps", "sensex rises", "nifty rises", "gst cut",
+                 "rupee rises", "rupee gains", "crude falls", "oil falls"],
+    "stock": ["q1 ", "q2 ", "q3 ", "q4 ", "results", "profit", "order win", "bags order", "wins order", "order worth",
+              "block deal", "bulk deal", "stake", "acquisition", "acquires", "merger", "buyback", "dividend",
+              "target price", "shares jump", "shares surge", "shares rise", "shares fall", "shares plunge", "shares slump",
+              "shares rally", "shares zoom", "stock jumps", "stock falls", "gains", "nears record high", "hits record high", "mou", "contract", "listing", "ipo"],
 }
+INDIA = ["india", "indian", "nifty", "sensex", "rupee", "rbi", "sebi", "nse", "bse", "fii", "fpi", "dii", "gst",
+         "psu", "crore", "cr ", "₹", "rs ", "mumbai", "delhi", "maharashtra", "govt", "centre", "budget"]
+SKIP = ["do you own", "stop-loss", "stop loss", "multibagger", "more upside", "% upside", "sees upside", "stocks to buy", "stocks to sell", "buy or sell", "buy more or exit", "should you buy", "top picks",
+        "recommend", "live updates", "live:", "quiz", "horoscope", "photos", "in pics"]
 
 
 def norm(title):
@@ -67,67 +62,63 @@ def recent(rows, now, hours=16):
     return out
 
 
-def parse_picks(text, n_items, limit):
-    """Claude's JSON -> [(index, tag, why)]; tolerant of code fences / extra prose; invalid entries dropped."""
-    m = re.search(r"\[.*\]", text or "", re.S)
-    try:
-        data = json.loads(m.group(0)) if m else []
-    except json.JSONDecodeError:
-        return []
-    out, used = [], set()
-    for d in data if isinstance(data, list) else []:
-        try:
-            i, tag = int(d.get("i")), str(d.get("tag", "")).lower()
-        except (TypeError, ValueError, AttributeError):
-            continue
-        if not (1 <= i <= n_items) or tag not in TAGS or i in used:
-            continue
-        why = str(d.get("why") or "").strip()
-        if re.search(r"\d", why) or len(why) > 120:      # no LLM numbers
-            why = ""
-        used.add(i)
-        out.append((i - 1, tag, why))
-    return out[:limit]
+def _has(text, phrase):
+    """Whole-word match ('gains' must not match 'against'); phrases ending in a space or symbol match as typed."""
+    p = phrase.strip()
+    return re.search(rf"(?<![a-z0-9]){re.escape(p)}(?![a-z0-9])", text) is not None if p[-1:].isalnum() else phrase in text
 
 
-def keyword_picks(items, limit):
+def classify(title):
+    """-> (tag, score) or None. Stock-specific needs a company-style headline; macro needs an India angle unless
+    it is a global shock (crude, Fed/US rates, war, tariffs)."""
+    t = " " + title.lower() + " "
+    if any(w in t for w in SKIP):
+        return None
+    hits = {tag: sum(_has(t, w) for w in words) for tag, words in KEYWORDS.items()}
+    india = any(_has(t, w) for w in INDIA)
+    if (" sebi " in t or " rbi " in t) and (hits["headwind"] or hits["tailwind"]):                   # regulators: market-wide, not one stock
+        return ("headwind" if hits["headwind"] >= hits["tailwind"] else "tailwind"), 2 + max(hits["headwind"], hits["tailwind"])
+    if hits["stock"] and ("shares" in t or "stock" in t or "ltd" in t or india):
+        return "stock", hits["stock"] + hits["headwind"] + hits["tailwind"]
+    tag = "headwind" if hits["headwind"] >= hits["tailwind"] else "tailwind"
+    if not hits[tag]:
+        return None
+    global_shock = any(_has(t, w) for w in ["crude", "oil", "fed", "us yields", "treasury", "war", "tariff", "china"])
+    if not (india or global_shock):
+        return None
+    return tag, hits[tag] + (1 if india else 0)
+
+
+def keyword_picks(items, limit, per_tag=4):
+    """Highest score first (newer wins ties), at most per_tag of each kind so one theme can't fill the list."""
     scored = []
     for k, it in enumerate(items):
-        t = it["title"].lower()
-        for tag, words in KEYWORDS.items():
-            hits = sum(w in t for w in words)
-            if hits:
-                scored.append((hits, -k, k, tag))
-                break
-    return [(k, tag, "") for _, _, k, tag in sorted(scored, reverse=True)[:limit]]
+        c = classify(it["title"])
+        if c:
+            scored.append((c[1], -k, k, c[0]))
+    out, n = [], {}
+    for _, _, k, tag in sorted(scored, reverse=True):
+        if n.get(tag, 0) < per_tag:
+            n[tag] = n.get(tag, 0) + 1
+            out.append((k, tag, ""))
+        if len(out) == limit:
+            break
+    return out
 
 
-def claude_picks(items, limit, timeout=240):
-    lines = "\n".join(f"{k + 1}. {it['title']}" for k, it in enumerate(items))
-    cmd = [CLAUDE, "-p", PROMPT.format(n=limit, lines=lines), "--model", "sonnet", "--output-format", "json",
-           "--disallowedTools", "Bash", "Read", "Edit", "Write", "Grep", "Glob", "WebFetch", "WebSearch", "NotebookEdit"]
-    try:
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, cwd=ROOT)
-        return parse_picks(json.loads(r.stdout).get("result", ""), len(items), limit)
-    except (OSError, subprocess.SubprocessError, ValueError):
-        return []
-
-
-def section(con, now=None, limit=8, use_claude=True):
+def section(con, now=None, limit=8):
     now = now or datetime.now(timezone.utc)
     rows = con.execute("SELECT source, published, title, link FROM news WHERE fetched_at >= ?",
                        ((now - timedelta(hours=40)).isoformat(timespec="seconds"),)).fetchall()
-    items = recent(rows, now)[:150]
+    items = recent(rows, now)
     if not items:
         return ["NEWS: no headlines in the last 16 hours (check `collect news`)"]
-    picks = claude_picks(items, limit) if use_claude else []
-    how = "picked by Claude"
-    if not picks:
-        picks, how = keyword_picks(items, limit), "keyword match - Claude unavailable"
+    picks = keyword_picks(items, limit)
     if not picks:
         return [f"NEWS: nothing market-moving among {len(items)} headlines"]
-    lines = [f"NEWS ({how}; context, not a signal)"]
-    for k, tag, why in picks:
+    lines = ["NEWS (keyword-picked headlines; context, not a signal)"]
+    order = {"headwind": 0, "stock": 1, "tailwind": 2}
+    for k, tag, _ in sorted(picks, key=lambda p: order[p[1]]):
         it = items[k]
-        lines.append(f"  [{TAGS[tag]}] {it['title']} ({SOURCES[it['source']]})" + (f"\n     -> {why}" if why else ""))
+        lines.append(f"  [{TAGS[tag]}] {it['title']} ({SOURCES[it['source']]})")
     return lines
