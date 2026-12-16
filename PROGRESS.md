@@ -16,16 +16,22 @@ the crash cushioning (corr 0.32; 2008 -37% vs -63%) is the sturdier part. US mom
 transactions CSV or CAS after the first instalment. Then on the Pi: backfill, enable the three sipwatch timers
 (sipwatch/README.md). Watch the USB disk (dropped out 28 Nov; the disk timer now alerts within 15 minutes).
 
-## 2026-12-16: data image moving from the USB disk to the Ubuntu server (in progress)
+## 2026-12-16: data image moved from the USB disk to the Ubuntu server (done)
 
-The USB disk drops out almost daily. Owner's choice: keep the jobs on the Pi, use the Ubuntu server `nani`
-(192.168.29.129, Wi-Fi, DHCP - the router can't reserve the IP) as storage instead of the disk.
-`deploy/move_data_to_server.sh`: NFS export `/srv/pi-data` on nani -> `/mnt/nani` on the Pi (hard mount, so a Wi-Fi drop
-pauses I/O instead of failing it), the same ext4 `sma.img` copied there and loop-mounted at `/mnt/sma` (SQLite stays on
-ext4). sipwatch: remount config points at `/mnt/nani/sma.img`; "nfs: server not responding" counts as a disk alert.
-Old image kept on the USB disk as a fallback. **Next (owner):** run the server steps in the script header on nani
-(needs sudo), then `bash deploy/move_data_to_server.sh` on the Pi in tmux, then one reboot test.
-If nani's IP changes, fix it in the Pi's /etc/fstab (`/mnt/nani` line).
+The USB disk dropped out almost daily. Owner's choice: jobs stay on the Pi, the Ubuntu server `nani` is the storage.
+- nani exports `/srv/pi-data` over NFS (`/etc/exports.d/pi-data.exports`, all writes as bhushan318; ufw allows nfs from
+  192.168.29.0/24 and 169.254.10.0/24). It holds `sma.img` (10 GB ext4, ~1 GB used), loop-mounted on the Pi at `/mnt/sma`
+  as before (SQLite stays on ext4; `data` -> `/mnt/sma/sma-data` unchanged).
+- **Direct gigabit cable Pi <-> nani:** nani `enp2s0` 169.254.10.1 (fixed), Pi `eth0` 169.254.10.2/16 (nmcli profile
+  `netplan-eth0`, never-default; internet stays on Wi-Fi). The Pi's fstab mounts `169.254.10.1:/srv/pi-data` at
+  `/mnt/nani` (hard, nofail, automount), so nani's changing Wi-Fi IP no longer matters.
+  Speed: full read of market.db 7 s, `PRAGMA quick_check` 48 s (over Wi-Fi it was ~20 min).
+- Scripts: `deploy/move_data_to_server.sh` (the move), `deploy/nani_set_address.sh <addr>` (repoint the share; stops and
+  restarts the timers). The share is a hard mount: if nani or the cable is down, jobs wait instead of failing.
+  sipwatch disk check alerts on "nfs: server not responding" and remounts `/mnt/sma` from `/mnt/nani/sma.img`.
+- Old image left on the USB disk (`/mnt/ehd/pi-data/sma.img`, now stale) as a fallback; delete after a couple of weeks.
+- **Next:** one Pi reboot test (`df -h /mnt/nani /mnt/sma && ls -l data/`); fix the Pi's GitHub deploy key (push
+  refused on 2026-12-16 - commits 1bfdd77 onward are only on the Pi).
 
 ## Paper bot back on for observation (2026-11-29, DECISIONS.md 0b)
 
