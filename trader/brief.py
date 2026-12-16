@@ -3,12 +3,14 @@
     python -m trader.brief            build and send (skips weekends and config brief.holidays)
     python -m trader.brief --print    build and print only (any day)
 
-Numbers only, no LLM. Sections:
+Numbers come only from data; Claude is used only to pick and label headlines (news section). Sections:
   overnight  - S&P 500 last session and what that has meant for the Indian opening gap (PROGRESS.md study 16),
                USD/INR, Brent, gold, US 10y (Yahoo, fetched at run time)
   India      - Nifty 50 / Nifty 500 / India VIX last close, FII/DII net (data/market.db fii_dii)
   paper      - each paper book: value, last day, since start, orders queued for today's open
   holdings   - last day's announcements and bulk/block deals in stocks the paper books hold
+  news       - up to 8 market-moving headlines from the last 16 h (trader/headlines.py: Claude picks and labels,
+               original headline text printed; keyword fallback)
   SIP        - days to the next instalment
   data       - last bhavcopy date (stale data warning)
 Market data is public; nothing about the owner's accounts is used or sent.
@@ -20,6 +22,8 @@ import sqlite3
 from pathlib import Path
 
 import yaml
+
+from . import extra, headlines
 
 ROOT = Path(__file__).resolve().parent.parent
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
@@ -163,11 +167,19 @@ def section_data(con, today):
     return [f"DATA: prices to {last}" + ("" if ok else f" - expected {prev}: check the collectors (/status)")]
 
 
-def build(cfg, today=None, closes=None):
+def build(cfg, today=None, closes=None, refresh_news=True):
     today = today or dt.datetime.now(IST).date()
     since = (today - dt.timedelta(days=1 if today.weekday() else 3)).isoformat()   # Monday: since Friday
     lines = [f"Morning brief {today:%a %d %b %Y}"]
     lines += section_markets(closes if closes is not None else fetch_closes([t for t, _ in OVERNIGHT + INDIA]))
+    if refresh_news:
+        try:   # fresh headlines right before the brief (same collector as the hourly job)
+            wcon = sqlite3.connect(ROOT / "data/market.db", timeout=120)
+            extra.collect_news_feeds(wcon)
+            wcon.commit()
+            wcon.close()
+        except Exception:  # noqa: BLE001 - the hourly job's headlines are still there
+            pass
     con = sqlite3.connect(f"file:{ROOT / 'data/market.db'}?mode=ro", uri=True, timeout=60)
     try:
         lines += section_flows(con)
@@ -181,6 +193,7 @@ def build(cfg, today=None, closes=None):
             finally:
                 pcon.close()
         lines += section_holdings_news(con, held, since)
+        lines += headlines.section(con)
         nxt = next_instalment(today, cfg.get("sip"))
         if nxt:
             lines.append(f"SIP: next instalment {nxt[0]:%a %d %b}" + (f" (in {nxt[1]} days)" if nxt[1] else " - TODAY")

@@ -15,6 +15,8 @@ SAST disclosures still arrive via the announcements RSS.
 
 import hashlib
 import json
+import html
+import re
 import xml.etree.ElementTree as ET
 from datetime import date, datetime, timedelta, timezone
 
@@ -33,8 +35,10 @@ CREATE TABLE IF NOT EXISTS news (link TEXT PRIMARY KEY, source TEXT, published T
 """
 LEVERS = {"^GSPC": "S&P 500", "BZ=F": "Brent crude", "INR=X": "USD/INR", "GC=F": "Gold", "^TNX": "US 10y yield",
           "^INDIAVIX": "India VIX", "^NSEI": "Nifty 50", "^CRSLDX": "Nifty 500"}
+# moneycontrol's RSS feeds stopped updating in Apr 2024 (checked 2026-12-16): replaced by ET Stocks + Business Standard
 NEWS_FEEDS = {"et_markets": "https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms",
-              "moneycontrol": "https://www.moneycontrol.com/rss/business.xml",
+              "et_stocks": "https://economictimes.indiatimes.com/markets/stocks/rssfeeds/2146842.cms",
+              "business_standard": "https://www.business-standard.com/rss/markets-106.rss",
               "livemint": "https://www.livemint.com/rss/markets",
               "pib": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3"}
 FNO_COLS = ["date", "symbol", "kind", "fut_oi", "fut_oi_chg", "fut_contracts", "fut_close", "ce_oi", "ce_oi_chg",
@@ -97,15 +101,29 @@ def collect_levers(con):
     return n
 
 
+def _rss_items_loose(xml_text):
+    """Fallback for feeds that are not well-formed XML (Business Standard): regex per <item>, CDATA unwrapped."""
+    text = xml_text.decode("utf-8", "replace") if isinstance(xml_text, bytes) else xml_text
+    for block in re.findall(r"<item\b.*?</item>", text, re.S):
+        def g(tag, b=block):
+            m = re.search(rf"<{tag}\b[^>]*>(.*?)</{tag}>", b, re.S)
+            v = (m.group(1) if m else "").strip()
+            return re.sub(r"^<!\[CDATA\[(.*)\]\]>$", r"\1", v, flags=re.S).strip()
+        yield g
+
+
 def parse_news_rss(xml_text, source, fetched_at):
-    root = ET.fromstring(xml_text)
+    try:
+        root = ET.fromstring(xml_text)
+        getters = [(lambda tag, it=it: (it.findtext(tag) or "").strip()) for it in root.iter("item")]
+    except ET.ParseError:
+        getters = list(_rss_items_loose(xml_text))
     out = []
-    for it in root.iter("item"):
-        g = lambda tag: (it.findtext(tag) or "").strip()  # noqa: E731
+    for g in getters:
         if not g("link"):
             continue
-        out.append({"link": g("link"), "source": source, "published": g("pubDate"), "title": g("title"),
-                    "summary": g("description")[:1000], "fetched_at": fetched_at, "tags": None})
+        out.append({"link": g("link"), "source": source, "published": g("pubDate"), "title": html.unescape(g("title")),
+                    "summary": html.unescape(g("description"))[:1000], "fetched_at": fetched_at, "tags": None})
     return out
 
 
