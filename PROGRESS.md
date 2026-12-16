@@ -39,6 +39,11 @@ The USB disk dropped out almost daily. Owner's choice: jobs stay on the Pi, the 
 - `trader-bot.service` (`trader/phonebot.py`): the stock Telegram bot answers `/ask <question>` (claude -p, read-only
   tools, follow-ups continue; `/new` resets), `/claude` / `/restart` (session link), `/status` (mounts, timers, last
   runs). Owner's chat only. Uses the stock bot's token, so `trader-exec-listen` must stay off while it runs.
+- `trader-brief.timer` (`trader/brief.py`): morning brief on Telegram 08:00 Mon-Fri - S&P 500 last night + what that
+  has meant for the Indian opening gap (study 16: already in the open price, no edge), USD/INR, Brent, gold, US 10y,
+  Nifty 50/500, India VIX, FII/DII, the three paper books (value, day, since start, orders for today's open),
+  announcements and bulk/block deals in held stocks, days to the next SIP, stale-data warning. Numbers only, no LLM.
+  `/brief` sends it on demand. **To do:** put NSE's 2027 trading holidays in `config.yaml brief.holidays`.
 
 ## Paper bot back on for observation (2026-11-29, DECISIONS.md 0b)
 

@@ -1,0 +1,8 @@
+[Unit]
+Description=Morning brief on Telegram (trader/brief.py): overnight markets, flows, paper books, held-stock news, SIP
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/stock-market-analyzer
+ExecStart=%h/stock-market-analyzer/.venv/bin/python -m trader.brief
+TimeoutStartSec=10min

@@ -9,6 +9,7 @@ Commands (owner's chat only):
   /claude           link of the always-on Remote Control session "stocks" (starts it if it is down)
   /restart          restart that session and send the new link
   /status           mounts, timers, last job results (no Claude)
+  /brief            the morning brief now (trader/brief.py; sent by itself at 08:00 on trading days)
   /help
 
 Uses the project's own bot token from .env (not medicalopinion's). Only one process may poll a bot token:
@@ -34,7 +35,7 @@ TMUX = ["tmux", "-L", "claude-sma"]
 STATE = Path.home() / ".cache/trader-phonebot.json"     # /ask session id (local disk, not the NFS share)
 ASK_TIMEOUT = 15 * 60
 TIMERS = ["trader-collect-daily", "trader-collect-news", "trader-collect-hourly", "trader-collect-extra",
-          "trader-paper", "sipwatch-daily", "sipwatch-weekly", "sipwatch-disk"]
+          "trader-paper", "trader-brief", "sipwatch-daily", "sipwatch-weekly", "sipwatch-disk"]
 
 # /ask: reading the repo and running the project's own read/report commands. No edits, no git, no network tools.
 ALLOWED = ["Read", "Grep", "Glob",
@@ -51,7 +52,8 @@ ASK_PROMPT = ("You are answering the owner on Telegram from the Pi. Reply in sho
 
 HELP = ("Stock bot commands:\n/ask <question> - ask Claude about the data, paper bot, SIP, analysis\n"
         "/new - start a fresh /ask conversation\n/claude - link to the always-on Claude session\n"
-        "/restart - restart that session, get a fresh link\n/status - mounts, timers, last job results")
+        "/restart - restart that session, get a fresh link\n/status - mounts, timers, last job results\n"
+        "/brief - the morning brief now")
 
 LINK_RE = re.compile(r"https://claude\.ai/code/session_[A-Za-z0-9]+")
 
@@ -201,6 +203,9 @@ def handle(text, asker):
         return cmd_claude(restart=True)
     if cmd == "status":
         return cmd_status()
+    if cmd == "brief":
+        rc, out = _run([str(ROOT / ".venv/bin/python"), "-m", "trader.brief", "--print"], timeout=180)
+        return out.strip() or "Brief failed (no output)"
     return "Unknown command.\n" + HELP
 
 

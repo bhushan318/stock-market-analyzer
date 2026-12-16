@@ -81,7 +81,8 @@ Tests: `.venv/bin/python -m pytest -q tests` (run before every commit).
 
 ## Phone session on the Pi (`deploy/trader-claude.service`, Remote Control name "stocks")
 Telegram (stock bot, `trader/phonebot.py`, `deploy/trader-bot.service`): `/ask` runs `claude -p` read-only and replies;
-`/claude` and `/restart` give the session link; `/status` needs no Claude. It polls the same token as
+`/claude` and `/restart` give the session link; `/status` needs no Claude; `/brief` = morning brief (`trader/brief.py`,
+08:00 Mon-Fri timer). It polls the same token as
 `trader-exec-listen` - never run both.
 
 The owner may be talking from the Claude phone app: keep answers short, plain, rupee terms. Data lives on nani
