@@ -1,0 +1,23 @@
+# Always-on Claude Code session for the stock project, driven from the phone.
+#  - Claude app / claude.ai/code: Remote Control session named "stocks"
+#  - On the Pi (or SSH):          tmux -L claude-sma attach   (detach: Ctrl-b d)
+# Own tmux socket (-L claude-sma), separate from the medicalopinion session (-L claude, "pi").
+# The inner loop restarts Claude if it exits; systemd restarts tmux if it dies.
+# Install: cp deploy/trader-claude.service ~/.config/systemd/user/ && systemctl --user daemon-reload
+#          systemctl --user enable --now trader-claude.service
+[Unit]
+Description=Stock project always-on Claude Code session (Remote Control + tmux)
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=forking
+WorkingDirectory=%h/stock-market-analyzer
+ExecStart=/usr/bin/tmux -L claude-sma new-session -d -s stocks -c %h/stock-market-analyzer \
+  "bash -lc 'while true; do %h/.local/bin/claude --remote-control stocks; echo restarting in 10s; sleep 10; done'"
+ExecStop=/usr/bin/tmux -L claude-sma kill-server
+Restart=always
+RestartSec=15
+
+[Install]
+WantedBy=default.target

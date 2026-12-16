@@ -79,6 +79,17 @@ outputs/, data/    generated, gitignored (data/market.db = collected NSE data)
 Setup: `python3 -m venv .venv && .venv/bin/pip install -r requirements-trader.txt`.
 Tests: `.venv/bin/python -m pytest -q tests` (run before every commit).
 
+## Phone session on the Pi (`deploy/trader-claude.service`, Remote Control name "stocks")
+
+The owner may be talking from the Claude phone app: keep answers short, plain, rupee terms. Data lives on nani
+over the cable (`/mnt/nani` -> `sma.img` -> `/mnt/sma`; PROGRESS.md 2026-12-16).
+- Status: `.venv/bin/python -m trader collect status`, `-m trader paper status`, `-m sipwatch status`,
+  `systemctl --user list-timers 'trader-*' 'sipwatch-*'`, `journalctl --user -u <unit> -n 50`, `df -h /mnt/nani /mnt/sma`.
+- Analysis on the go: fine if it finishes in minutes; run longer jobs with `nohup`/`tmux` and report back. Big studies
+  (rolling-window backtests, model training) belong on the PC - say so rather than tying up the Pi.
+- Read-only by default: no config/timer changes, commits, or anything touching `trading:` without the owner asking.
+  Never place orders, unlock execution, or send account details anywhere.
+
 ## Working conventions
 
 - Small modules, pure parsing functions, tests for anything that touches money logic or parsing.
