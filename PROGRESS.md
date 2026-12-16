@@ -33,6 +33,13 @@ The USB disk dropped out almost daily. Owner's choice: jobs stay on the Pi, the 
 - **Next:** one Pi reboot test (`df -h /mnt/nani /mnt/sma && ls -l data/`).
 - Pi GitHub deploy key regenerated 2026-12-16 (`~/.ssh/github_sma`, write access); the old one was deleted on GitHub.
 
+## 2026-12-16: phone access to Claude on the Pi
+
+- `trader-claude.service`: always-on Claude Code in tmux (`tmux -L claude-sma attach`), Remote Control session "stocks".
+- `trader-bot.service` (`trader/phonebot.py`): the stock Telegram bot answers `/ask <question>` (claude -p, read-only
+  tools, follow-ups continue; `/new` resets), `/claude` / `/restart` (session link), `/status` (mounts, timers, last
+  runs). Owner's chat only. Uses the stock bot's token, so `trader-exec-listen` must stay off while it runs.
+
 ## Paper bot back on for observation (2026-11-29, DECISIONS.md 0b)
 
 `config.yaml trading.paper_observation: true` allows `paper init|run`; execution stays blocked (`trading.enabled: false`).

@@ -1,0 +1,21 @@
+# Telegram phone bot for the stock project: /ask (Claude, read-only), /claude, /restart, /status.
+# Polls the stock bot's token (.env) - never run together with trader-exec-listen.service (same token).
+# Install: cp deploy/trader-bot.service ~/.config/systemd/user/ && systemctl --user daemon-reload
+#          systemctl --user enable --now trader-bot.service
+[Unit]
+Description=Stock project Telegram phone bot (trader/phonebot.py)
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=%h/stock-market-analyzer
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/stock-market-analyzer/.venv/bin/python -u -m trader.phonebot
+Restart=always
+RestartSec=15
+# exit 2 = TELEGRAM_* missing in .env: don't restart-loop
+RestartPreventExitStatus=2
+
+[Install]
+WantedBy=default.target

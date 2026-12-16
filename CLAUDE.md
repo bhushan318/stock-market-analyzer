@@ -80,6 +80,9 @@ Setup: `python3 -m venv .venv && .venv/bin/pip install -r requirements-trader.tx
 Tests: `.venv/bin/python -m pytest -q tests` (run before every commit).
 
 ## Phone session on the Pi (`deploy/trader-claude.service`, Remote Control name "stocks")
+Telegram (stock bot, `trader/phonebot.py`, `deploy/trader-bot.service`): `/ask` runs `claude -p` read-only and replies;
+`/claude` and `/restart` give the session link; `/status` needs no Claude. It polls the same token as
+`trader-exec-listen` - never run both.
 
 The owner may be talking from the Claude phone app: keep answers short, plain, rupee terms. Data lives on nani
 over the cable (`/mnt/nani` -> `sma.img` -> `/mnt/sma`; PROGRESS.md 2026-12-16).
